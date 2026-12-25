@@ -1,6 +1,6 @@
 import { jsPDF } from 'jspdf'
 import type { CalculationResults, DesignConfiguration, Loudspeaker, UseCase } from '../types'
-import { formatMetersAsImperial } from '../utils/units'
+import { formatDistance } from '../utils/units'
 
 export function exportPdf(
   config: DesignConfiguration,
@@ -8,6 +8,7 @@ export function exportPdf(
   product: Loudspeaker,
   useCase: UseCase,
 ) {
+  const distance = (meters: number) => formatDistance(meters, config.units)
   const pdf = new jsPDF({ unit: 'pt', format: 'letter', orientation: 'portrait' })
   const pageWidth = 612
   const margin = 36
@@ -36,12 +37,8 @@ export function exportPdf(
   pdf.text('ROOM & APPLICATION', margin + 12, y + 18)
   pdf.setFont('helvetica', 'normal')
   pdf.setFontSize(9)
-  pdf.text(`Dimensions: ${config.units === 'imperial'
-    ? `${formatMetersAsImperial(config.room.lengthMeters)} x ${formatMetersAsImperial(config.room.widthMeters)}`
-    : `${config.room.lengthMeters.toFixed(2)} m x ${config.room.widthMeters.toFixed(2)} m`}`, margin + 12, y + 38)
-  pdf.text(`Mounting height: ${config.units === 'imperial'
-    ? formatMetersAsImperial(config.category === 'ceiling' ? config.room.ceilingHeightMeters : config.room.pendantHeightMeters)
-    : `${(config.category === 'ceiling' ? config.room.ceilingHeightMeters : config.room.pendantHeightMeters).toFixed(2)} m`}`, margin + 12, y + 56)
+  pdf.text(`Dimensions: ${distance(config.room.lengthMeters)} x ${distance(config.room.widthMeters)}`, margin + 12, y + 38)
+  pdf.text(`Mounting height: ${distance(config.category === 'ceiling' ? config.room.ceilingHeightMeters : config.room.pendantHeightMeters)}`, margin + 12, y + 56)
   pdf.text(`Use case: ${useCase.name} (${useCase.targetSplDb} dB target)`, margin + 12, y + 74)
   y += 104
 
@@ -78,8 +75,8 @@ export function exportPdf(
   }
   pdf.setTextColor(90, 90, 90)
   pdf.setFontSize(8)
-  pdf.text(`${config.room.widthMeters.toFixed(2)} m`, offsetX + roomWidth / 2 - 18, offsetY - 8)
-  pdf.text(`${config.room.lengthMeters.toFixed(2)} m`, offsetX - 34, offsetY + roomHeight / 2)
+  pdf.text(distance(config.room.widthMeters), offsetX + roomWidth / 2, offsetY - 8, { align: 'center' })
+  pdf.text(distance(config.room.lengthMeters), offsetX - 8, offsetY + roomHeight / 2, { align: 'right' })
 
   y = diagramY + diagramHeight + 24
   pdf.setTextColor(31, 31, 31)
@@ -92,8 +89,8 @@ export function exportPdf(
   pdf.text(`Estimated SPL: ${results.estimatedSplDb} dB`, margin + 150, y)
   pdf.text(`Difference: ${results.differenceDb >= 0 ? '+' : ''}${results.differenceDb} dB`, margin + 300, y)
   y += 16
-  pdf.text(`Spacing: ${results.spacingX.toFixed(2)} m x ${results.spacingY.toFixed(2)} m`, margin, y)
-  pdf.text(`Coverage radius: ${results.coverageRadiusMeters.toFixed(2)} m`, margin + 300, y)
+  pdf.text(`Spacing: ${distance(results.spacingX)} x ${distance(results.spacingY)}`, margin, y)
+  pdf.text(`Coverage radius: ${distance(results.coverageRadiusMeters)}`, margin + 300, y)
   y += 16
   pdf.text(`Total transformer load: ${results.transformerLoadWatts === null
     ? 'Not applicable (direct input)'
