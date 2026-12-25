@@ -11,3 +11,5 @@ npm run dev
 ```
 
 See [`dsd-app/README.md`](./dsd-app/README.md) for validation commands, project status, and implementation notes.
+
+See [`TODO.md`](./TODO.md) for planned work and open questions.
