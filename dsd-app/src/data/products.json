@@ -1,0 +1,1564 @@
+﻿[
+    {
+        "id":  "control-12c-t",
+        "model":  "Control 12C/T",
+        "category":  "ceiling",
+        "options":  [
+                        {
+                            "label":  "1.9W tap (70V only)",
+                            "kind":  "transformer",
+                            "watts":  1.9,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "3.8W tap",
+                            "kind":  "transformer",
+                            "watts":  3.8,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "7.5W tap",
+                            "kind":  "transformer",
+                            "watts":  7.5,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "15W tap",
+                            "kind":  "transformer",
+                            "watts":  15,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "8 ohms direct",
+                            "kind":  "direct",
+                            "watts":  null,
+                            "impedanceOhms":  8
+                        }
+                    ],
+        "source":  "mbox-example rendered speaker list"
+    },
+    {
+        "id":  "control-14c-t",
+        "model":  "Control 14C/T",
+        "category":  "ceiling",
+        "options":  [
+                        {
+                            "label":  "3.2W tap (70V only)",
+                            "kind":  "transformer",
+                            "watts":  3.2,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "6.3W tap",
+                            "kind":  "transformer",
+                            "watts":  6.3,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "12.5W tap",
+                            "kind":  "transformer",
+                            "watts":  12.5,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "25W tap",
+                            "kind":  "transformer",
+                            "watts":  25,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "8 ohms direct",
+                            "kind":  "direct",
+                            "watts":  null,
+                            "impedanceOhms":  8
+                        }
+                    ],
+        "source":  "mbox-example rendered speaker list"
+    },
+    {
+        "id":  "control-16c-t",
+        "model":  "Control 16C/T",
+        "category":  "ceiling",
+        "options":  [
+                        {
+                            "label":  "3.8W tap (70V only)",
+                            "kind":  "transformer",
+                            "watts":  3.8,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "7.5W tap",
+                            "kind":  "transformer",
+                            "watts":  7.5,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "15W tap",
+                            "kind":  "transformer",
+                            "watts":  15,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "30W tap",
+                            "kind":  "transformer",
+                            "watts":  30,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "8 ohms direct",
+                            "kind":  "direct",
+                            "watts":  null,
+                            "impedanceOhms":  8
+                        }
+                    ],
+        "source":  "mbox-example rendered speaker list"
+    },
+    {
+        "id":  "control-18c-t",
+        "model":  "Control 18C/T",
+        "category":  "ceiling",
+        "options":  [
+                        {
+                            "label":  "7.5W tap (70V only)",
+                            "kind":  "transformer",
+                            "watts":  7.5,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "15W tap",
+                            "kind":  "transformer",
+                            "watts":  15,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "30W tap",
+                            "kind":  "transformer",
+                            "watts":  30,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "60W tap",
+                            "kind":  "transformer",
+                            "watts":  60,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "8 ohms direct",
+                            "kind":  "direct",
+                            "watts":  null,
+                            "impedanceOhms":  8
+                        }
+                    ],
+        "source":  "mbox-example rendered speaker list"
+    },
+    {
+        "id":  "control-226c-t",
+        "model":  "Control 226C/T",
+        "category":  "ceiling",
+        "options":  [
+                        {
+                            "label":  "8.5W tap (70V only)",
+                            "kind":  "transformer",
+                            "watts":  8.5,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "17W tap",
+                            "kind":  "transformer",
+                            "watts":  17,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "34W tap",
+                            "kind":  "transformer",
+                            "watts":  34,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "68W tap",
+                            "kind":  "transformer",
+                            "watts":  68,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "8 ohms direct",
+                            "kind":  "direct",
+                            "watts":  null,
+                            "impedanceOhms":  8
+                        }
+                    ],
+        "source":  "mbox-example rendered speaker list"
+    },
+    {
+        "id":  "control-227c",
+        "model":  "Control 227C",
+        "category":  "ceiling",
+        "options":  [
+                        {
+                            "label":  "8 ohms direct",
+                            "kind":  "direct",
+                            "watts":  null,
+                            "impedanceOhms":  8
+                        }
+                    ],
+        "source":  "mbox-example rendered speaker list"
+    },
+    {
+        "id":  "control-227ct",
+        "model":  "Control 227CT",
+        "category":  "ceiling",
+        "options":  [
+                        {
+                            "label":  "8.5W tap (70V only)",
+                            "kind":  "transformer",
+                            "watts":  8.5,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "17W tap",
+                            "kind":  "transformer",
+                            "watts":  17,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "34W tap",
+                            "kind":  "transformer",
+                            "watts":  34,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "68W tap",
+                            "kind":  "transformer",
+                            "watts":  68,
+                            "impedanceOhms":  null
+                        }
+                    ],
+        "source":  "mbox-example rendered speaker list"
+    },
+    {
+        "id":  "control-24c",
+        "model":  "Control 24C",
+        "category":  "ceiling",
+        "options":  [
+                        {
+                            "label":  "16 ohms direct",
+                            "kind":  "direct",
+                            "watts":  null,
+                            "impedanceOhms":  16
+                        }
+                    ],
+        "source":  "mbox-example rendered speaker list"
+    },
+    {
+        "id":  "control-24c-micro",
+        "model":  "Control 24C Micro",
+        "category":  "ceiling",
+        "options":  [
+                        {
+                            "label":  "8 ohms direct",
+                            "kind":  "direct",
+                            "watts":  null,
+                            "impedanceOhms":  8
+                        }
+                    ],
+        "source":  "mbox-example rendered speaker list"
+    },
+    {
+        "id":  "control-24c-micro-plus",
+        "model":  "Control 24C Micro Plus",
+        "category":  "ceiling",
+        "options":  [
+                        {
+                            "label":  "25W tap",
+                            "kind":  "transformer",
+                            "watts":  25,
+                            "impedanceOhms":  null
+                        }
+                    ],
+        "source":  "mbox-example rendered speaker list"
+    },
+    {
+        "id":  "control-24ct",
+        "model":  "Control 24CT",
+        "category":  "ceiling",
+        "options":  [
+                        {
+                            "label":  "3.7W tap (70V only)",
+                            "kind":  "transformer",
+                            "watts":  3.7,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "7.5W tap",
+                            "kind":  "transformer",
+                            "watts":  7.5,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "15W tap",
+                            "kind":  "transformer",
+                            "watts":  15,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "30W tap",
+                            "kind":  "transformer",
+                            "watts":  30,
+                            "impedanceOhms":  null
+                        }
+                    ],
+        "source":  "mbox-example rendered speaker list"
+    },
+    {
+        "id":  "control-24ct-micro",
+        "model":  "Control 24CT Micro",
+        "category":  "ceiling",
+        "options":  [
+                        {
+                            "label":  "0.5W tap (70V only)",
+                            "kind":  "transformer",
+                            "watts":  0.5,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "1W tap",
+                            "kind":  "transformer",
+                            "watts":  1,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "2W tap",
+                            "kind":  "transformer",
+                            "watts":  2,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "4W tap",
+                            "kind":  "transformer",
+                            "watts":  4,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "8W tap",
+                            "kind":  "transformer",
+                            "watts":  8,
+                            "impedanceOhms":  null
+                        }
+                    ],
+        "source":  "mbox-example rendered speaker list"
+    },
+    {
+        "id":  "control-24ct-micro-plus",
+        "model":  "Control 24CT Micro Plus",
+        "category":  "ceiling",
+        "options":  [
+                        {
+                            "label":  "1.5W tap (70V only)",
+                            "kind":  "transformer",
+                            "watts":  1.5,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "3.1W tap",
+                            "kind":  "transformer",
+                            "watts":  3.1,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "6.2W tap",
+                            "kind":  "transformer",
+                            "watts":  6.2,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "12.5W tap",
+                            "kind":  "transformer",
+                            "watts":  12.5,
+                            "impedanceOhms":  null
+                        }
+                    ],
+        "source":  "mbox-example rendered speaker list"
+    },
+    {
+        "id":  "control-26c",
+        "model":  "Control 26C",
+        "category":  "ceiling",
+        "options":  [
+                        {
+                            "label":  "16 ohms direct",
+                            "kind":  "direct",
+                            "watts":  null,
+                            "impedanceOhms":  16
+                        }
+                    ],
+        "source":  "mbox-example rendered speaker list"
+    },
+    {
+        "id":  "control-26ct",
+        "model":  "Control 26CT",
+        "category":  "ceiling",
+        "options":  [
+                        {
+                            "label":  "7.5W tap (70V only)",
+                            "kind":  "transformer",
+                            "watts":  7.5,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "15W tap",
+                            "kind":  "transformer",
+                            "watts":  15,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "30W tap",
+                            "kind":  "transformer",
+                            "watts":  30,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "60W tap",
+                            "kind":  "transformer",
+                            "watts":  60,
+                            "impedanceOhms":  null
+                        }
+                    ],
+        "source":  "mbox-example rendered speaker list"
+    },
+    {
+        "id":  "control-26dt",
+        "model":  "Control 26DT",
+        "category":  "ceiling",
+        "options":  [
+                        {
+                            "label":  "7.5W tap (70V only)",
+                            "kind":  "transformer",
+                            "watts":  7.5,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "15W tap",
+                            "kind":  "transformer",
+                            "watts":  15,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "30W tap",
+                            "kind":  "transformer",
+                            "watts":  30,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "60W tap",
+                            "kind":  "transformer",
+                            "watts":  60,
+                            "impedanceOhms":  null
+                        }
+                    ],
+        "source":  "mbox-example rendered speaker list"
+    },
+    {
+        "id":  "control-321c",
+        "model":  "Control 321C",
+        "category":  "ceiling",
+        "options":  [
+                        {
+                            "label":  "8 ohms direct",
+                            "kind":  "direct",
+                            "watts":  null,
+                            "impedanceOhms":  8
+                        }
+                    ],
+        "source":  "mbox-example rendered speaker list"
+    },
+    {
+        "id":  "control-321ct",
+        "model":  "Control 321CT",
+        "category":  "ceiling",
+        "options":  [
+                        {
+                            "label":  "8.5W tap (70V only)",
+                            "kind":  "transformer",
+                            "watts":  8.5,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "17W tap",
+                            "kind":  "transformer",
+                            "watts":  17,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "34W tap",
+                            "kind":  "transformer",
+                            "watts":  34,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "68W tap",
+                            "kind":  "transformer",
+                            "watts":  68,
+                            "impedanceOhms":  null
+                        }
+                    ],
+        "source":  "mbox-example rendered speaker list"
+    },
+    {
+        "id":  "control-322c",
+        "model":  "Control 322C",
+        "category":  "ceiling",
+        "options":  [
+                        {
+                            "label":  "8 ohms direct",
+                            "kind":  "direct",
+                            "watts":  null,
+                            "impedanceOhms":  8
+                        }
+                    ],
+        "source":  "mbox-example rendered speaker list"
+    },
+    {
+        "id":  "control-322ct",
+        "model":  "Control 322CT",
+        "category":  "ceiling",
+        "options":  [
+                        {
+                            "label":  "12.5W tap (70V only)",
+                            "kind":  "transformer",
+                            "watts":  12.5,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "25W tap",
+                            "kind":  "transformer",
+                            "watts":  25,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "50W tap",
+                            "kind":  "transformer",
+                            "watts":  50,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "100W tap",
+                            "kind":  "transformer",
+                            "watts":  100,
+                            "impedanceOhms":  null
+                        }
+                    ],
+        "source":  "mbox-example rendered speaker list"
+    },
+    {
+        "id":  "control-328c",
+        "model":  "Control 328C",
+        "category":  "ceiling",
+        "options":  [
+                        {
+                            "label":  "8 ohms direct",
+                            "kind":  "direct",
+                            "watts":  null,
+                            "impedanceOhms":  8
+                        }
+                    ],
+        "source":  "mbox-example rendered speaker list"
+    },
+    {
+        "id":  "control-328ct",
+        "model":  "Control 328CT",
+        "category":  "ceiling",
+        "options":  [
+                        {
+                            "label":  "8.5W tap (70V only)",
+                            "kind":  "transformer",
+                            "watts":  8.5,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "17W tap",
+                            "kind":  "transformer",
+                            "watts":  17,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "34W tap",
+                            "kind":  "transformer",
+                            "watts":  34,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "68W tap",
+                            "kind":  "transformer",
+                            "watts":  68,
+                            "impedanceOhms":  null
+                        }
+                    ],
+        "source":  "mbox-example rendered speaker list"
+    },
+    {
+        "id":  "control-412c-t",
+        "model":  "Control 412C/T",
+        "category":  "ceiling",
+        "options":  [
+                        {
+                            "label":  "1.9W tap (70V only)",
+                            "kind":  "transformer",
+                            "watts":  1.9,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "3.8W tap",
+                            "kind":  "transformer",
+                            "watts":  3.8,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "7.5W tap",
+                            "kind":  "transformer",
+                            "watts":  7.5,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "15W tap",
+                            "kind":  "transformer",
+                            "watts":  15,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "8 ohms direct",
+                            "kind":  "direct",
+                            "watts":  null,
+                            "impedanceOhms":  8
+                        }
+                    ],
+        "source":  "mbox-example rendered speaker list"
+    },
+    {
+        "id":  "control-414c-t",
+        "model":  "Control 414C/T",
+        "category":  "ceiling",
+        "options":  [
+                        {
+                            "label":  "3.2W tap (70V only)",
+                            "kind":  "transformer",
+                            "watts":  3.2,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "6.3W tap",
+                            "kind":  "transformer",
+                            "watts":  6.3,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "12.5W tap",
+                            "kind":  "transformer",
+                            "watts":  12.5,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "25W tap",
+                            "kind":  "transformer",
+                            "watts":  25,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "8 ohms direct",
+                            "kind":  "direct",
+                            "watts":  null,
+                            "impedanceOhms":  8
+                        }
+                    ],
+        "source":  "mbox-example rendered speaker list"
+    },
+    {
+        "id":  "control-414c-t-micro",
+        "model":  "Control 414C/T Micro",
+        "category":  "ceiling",
+        "options":  [
+                        {
+                            "label":  ".6W tap (70V only)",
+                            "kind":  "transformer",
+                            "watts":  0.6,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "1.2W tap",
+                            "kind":  "transformer",
+                            "watts":  1.2,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "2.5W tap",
+                            "kind":  "transformer",
+                            "watts":  2.5,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "5W tap",
+                            "kind":  "transformer",
+                            "watts":  5,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "10W tap",
+                            "kind":  "transformer",
+                            "watts":  10,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "8 ohms direct",
+                            "kind":  "direct",
+                            "watts":  null,
+                            "impedanceOhms":  8
+                        }
+                    ],
+        "source":  "mbox-example rendered speaker list"
+    },
+    {
+        "id":  "control-414ct-micro-plus",
+        "model":  "Control 414CT Micro Plus",
+        "category":  "ceiling",
+        "options":  [
+                        {
+                            "label":  "6W tap (70V only)",
+                            "kind":  "transformer",
+                            "watts":  6,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "12W tap",
+                            "kind":  "transformer",
+                            "watts":  12,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "25W tap",
+                            "kind":  "transformer",
+                            "watts":  25,
+                            "impedanceOhms":  null
+                        }
+                    ],
+        "source":  "mbox-example rendered speaker list"
+    },
+    {
+        "id":  "control-416c-t",
+        "model":  "Control 416C/T",
+        "category":  "ceiling",
+        "options":  [
+                        {
+                            "label":  "3.8W tap (70V only)",
+                            "kind":  "transformer",
+                            "watts":  3.8,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "7.5W tap",
+                            "kind":  "transformer",
+                            "watts":  7.5,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "15W tap",
+                            "kind":  "transformer",
+                            "watts":  15,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "30W tap",
+                            "kind":  "transformer",
+                            "watts":  30,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "8 ohms direct",
+                            "kind":  "direct",
+                            "watts":  null,
+                            "impedanceOhms":  8
+                        }
+                    ],
+        "source":  "mbox-example rendered speaker list"
+    },
+    {
+        "id":  "control-418c-t",
+        "model":  "Control 418C/T",
+        "category":  "ceiling",
+        "options":  [
+                        {
+                            "label":  "7.5W tap (70V only)",
+                            "kind":  "transformer",
+                            "watts":  7.5,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "15W tap",
+                            "kind":  "transformer",
+                            "watts":  15,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "30W tap",
+                            "kind":  "transformer",
+                            "watts":  30,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "60W tap",
+                            "kind":  "transformer",
+                            "watts":  60,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "8 ohms direct",
+                            "kind":  "direct",
+                            "watts":  null,
+                            "impedanceOhms":  8
+                        }
+                    ],
+        "source":  "mbox-example rendered speaker list"
+    },
+    {
+        "id":  "control-424c-t",
+        "model":  "Control 424C/T",
+        "category":  "ceiling",
+        "options":  [
+                        {
+                            "label":  "3.7W tap (70V only)",
+                            "kind":  "transformer",
+                            "watts":  3.7,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "7.5W tap",
+                            "kind":  "transformer",
+                            "watts":  7.5,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "15W tap",
+                            "kind":  "transformer",
+                            "watts":  15,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "30W tap",
+                            "kind":  "transformer",
+                            "watts":  30,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "16 ohms direct",
+                            "kind":  "direct",
+                            "watts":  null,
+                            "impedanceOhms":  16
+                        }
+                    ],
+        "source":  "mbox-example rendered speaker list"
+    },
+    {
+        "id":  "control-424lp",
+        "model":  "Control 424LP",
+        "category":  "ceiling",
+        "options":  [
+                        {
+                            "label":  "3.7W tap (70V only)",
+                            "kind":  "transformer",
+                            "watts":  3.7,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "7.5W tap",
+                            "kind":  "transformer",
+                            "watts":  7.5,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "15W tap",
+                            "kind":  "transformer",
+                            "watts":  15,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "30W tap",
+                            "kind":  "transformer",
+                            "watts":  30,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "16 ohms direct",
+                            "kind":  "direct",
+                            "watts":  null,
+                            "impedanceOhms":  16
+                        }
+                    ],
+        "source":  "mbox-example rendered speaker list"
+    },
+    {
+        "id":  "control-426c-t",
+        "model":  "Control 426C/T",
+        "category":  "ceiling",
+        "options":  [
+                        {
+                            "label":  "7.5W tap (70V only)",
+                            "kind":  "transformer",
+                            "watts":  7.5,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "15W tap",
+                            "kind":  "transformer",
+                            "watts":  15,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "30W tap",
+                            "kind":  "transformer",
+                            "watts":  30,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "60W tap",
+                            "kind":  "transformer",
+                            "watts":  60,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "12 ohms direct",
+                            "kind":  "direct",
+                            "watts":  null,
+                            "impedanceOhms":  12
+                        }
+                    ],
+        "source":  "mbox-example rendered speaker list"
+    },
+    {
+        "id":  "control-426c-t-ls",
+        "model":  "Control 426C/T-LS",
+        "category":  "ceiling",
+        "options":  [
+                        {
+                            "label":  "7.5W tap (70V only)",
+                            "kind":  "transformer",
+                            "watts":  7.5,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "15W tap",
+                            "kind":  "transformer",
+                            "watts":  15,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "30W tap",
+                            "kind":  "transformer",
+                            "watts":  30,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "60W tap",
+                            "kind":  "transformer",
+                            "watts":  60,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "12 ohms direct",
+                            "kind":  "direct",
+                            "watts":  null,
+                            "impedanceOhms":  12
+                        }
+                    ],
+        "source":  "mbox-example rendered speaker list"
+    },
+    {
+        "id":  "control-426lp",
+        "model":  "Control 426LP",
+        "category":  "ceiling",
+        "options":  [
+                        {
+                            "label":  "7.5W tap (70V only)",
+                            "kind":  "transformer",
+                            "watts":  7.5,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "15W tap",
+                            "kind":  "transformer",
+                            "watts":  15,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "30W tap",
+                            "kind":  "transformer",
+                            "watts":  30,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "60W tap",
+                            "kind":  "transformer",
+                            "watts":  60,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "12 ohms direct",
+                            "kind":  "direct",
+                            "watts":  null,
+                            "impedanceOhms":  12
+                        }
+                    ],
+        "source":  "mbox-example rendered speaker list"
+    },
+    {
+        "id":  "control-42c",
+        "model":  "Control 42C",
+        "category":  "ceiling",
+        "options":  [
+                        {
+                            "label":  "16 ohms direct",
+                            "kind":  "direct",
+                            "watts":  null,
+                            "impedanceOhms":  16
+                        }
+                    ],
+        "source":  "mbox-example rendered speaker list"
+    },
+    {
+        "id":  "control-442c-t",
+        "model":  "Control 442C/T",
+        "category":  "ceiling",
+        "options":  [
+                        {
+                            "label":  "3W tap (70V only)",
+                            "kind":  "transformer",
+                            "watts":  3,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "6W tap",
+                            "kind":  "transformer",
+                            "watts":  6,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "12W tap",
+                            "kind":  "transformer",
+                            "watts":  12,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "16 ohms direct",
+                            "kind":  "direct",
+                            "watts":  null,
+                            "impedanceOhms":  16
+                        }
+                    ],
+        "source":  "mbox-example rendered speaker list"
+    },
+    {
+        "id":  "control-445c-t",
+        "model":  "Control 445C/T",
+        "category":  "ceiling",
+        "options":  [
+                        {
+                            "label":  "7.5W tap (70V only)",
+                            "kind":  "transformer",
+                            "watts":  7.5,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "15W tap",
+                            "kind":  "transformer",
+                            "watts":  15,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "30W tap",
+                            "kind":  "transformer",
+                            "watts":  30,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "60W tap",
+                            "kind":  "transformer",
+                            "watts":  60,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "8 ohms direct",
+                            "kind":  "direct",
+                            "watts":  null,
+                            "impedanceOhms":  8
+                        }
+                    ],
+        "source":  "mbox-example rendered speaker list"
+    },
+    {
+        "id":  "control-447c-t",
+        "model":  "Control 447C/T",
+        "category":  "ceiling",
+        "options":  [
+                        {
+                            "label":  "7.5W tap (70V only)",
+                            "kind":  "transformer",
+                            "watts":  7.5,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "15W tap",
+                            "kind":  "transformer",
+                            "watts":  15,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "30W tap",
+                            "kind":  "transformer",
+                            "watts":  30,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "60W tap",
+                            "kind":  "transformer",
+                            "watts":  60,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "8 ohms direct",
+                            "kind":  "direct",
+                            "watts":  null,
+                            "impedanceOhms":  8
+                        }
+                    ],
+        "source":  "mbox-example rendered speaker list"
+    },
+    {
+        "id":  "control-447hc",
+        "model":  "Control 447HC",
+        "category":  "ceiling",
+        "options":  [
+                        {
+                            "label":  "7.5W tap (70V only)",
+                            "kind":  "transformer",
+                            "watts":  7.5,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "15W tap",
+                            "kind":  "transformer",
+                            "watts":  15,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "30W tap",
+                            "kind":  "transformer",
+                            "watts":  30,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "60W tap",
+                            "kind":  "transformer",
+                            "watts":  60,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "8 ohms direct",
+                            "kind":  "direct",
+                            "watts":  null,
+                            "impedanceOhms":  8
+                        }
+                    ],
+        "source":  "mbox-example rendered speaker list"
+    },
+    {
+        "id":  "control-447lp",
+        "model":  "Control 447LP",
+        "category":  "ceiling",
+        "options":  [
+                        {
+                            "label":  "7.5W tap (70V only)",
+                            "kind":  "transformer",
+                            "watts":  7.5,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "15W tap",
+                            "kind":  "transformer",
+                            "watts":  15,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "30W tap",
+                            "kind":  "transformer",
+                            "watts":  30,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "60W tap",
+                            "kind":  "transformer",
+                            "watts":  60,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "8 ohms direct",
+                            "kind":  "direct",
+                            "watts":  null,
+                            "impedanceOhms":  8
+                        }
+                    ],
+        "source":  "mbox-example rendered speaker list"
+    },
+    {
+        "id":  "control-45c-t",
+        "model":  "Control 45C/T",
+        "category":  "ceiling",
+        "options":  [
+                        {
+                            "label":  "7.5W tap (70V only)",
+                            "kind":  "transformer",
+                            "watts":  7.5,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "15W tap",
+                            "kind":  "transformer",
+                            "watts":  15,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "30W tap",
+                            "kind":  "transformer",
+                            "watts":  30,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "60W tap",
+                            "kind":  "transformer",
+                            "watts":  60,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "8 ohms direct",
+                            "kind":  "direct",
+                            "watts":  null,
+                            "impedanceOhms":  8
+                        }
+                    ],
+        "source":  "mbox-example rendered speaker list"
+    },
+    {
+        "id":  "control-47c-t",
+        "model":  "Control 47C/T",
+        "category":  "ceiling",
+        "options":  [
+                        {
+                            "label":  "7.5W tap (70V only)",
+                            "kind":  "transformer",
+                            "watts":  7.5,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "15W tap",
+                            "kind":  "transformer",
+                            "watts":  15,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "30W tap",
+                            "kind":  "transformer",
+                            "watts":  30,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "60W tap",
+                            "kind":  "transformer",
+                            "watts":  60,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "8 ohms direct",
+                            "kind":  "direct",
+                            "watts":  null,
+                            "impedanceOhms":  8
+                        }
+                    ],
+        "source":  "mbox-example rendered speaker list"
+    },
+    {
+        "id":  "control-47hc",
+        "model":  "Control 47HC",
+        "category":  "ceiling",
+        "options":  [
+                        {
+                            "label":  "7.5W tap (70V only)",
+                            "kind":  "transformer",
+                            "watts":  7.5,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "15W tap",
+                            "kind":  "transformer",
+                            "watts":  15,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "30W tap",
+                            "kind":  "transformer",
+                            "watts":  30,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "60W tap",
+                            "kind":  "transformer",
+                            "watts":  60,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "8 ohms direct",
+                            "kind":  "direct",
+                            "watts":  null,
+                            "impedanceOhms":  8
+                        }
+                    ],
+        "source":  "mbox-example rendered speaker list"
+    },
+    {
+        "id":  "control-47lp",
+        "model":  "Control 47LP",
+        "category":  "ceiling",
+        "options":  [
+                        {
+                            "label":  "7.5W tap (70V only)",
+                            "kind":  "transformer",
+                            "watts":  7.5,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "15W tap",
+                            "kind":  "transformer",
+                            "watts":  15,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "30W tap",
+                            "kind":  "transformer",
+                            "watts":  30,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "60W tap",
+                            "kind":  "transformer",
+                            "watts":  60,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "8 ohms direct",
+                            "kind":  "direct",
+                            "watts":  null,
+                            "impedanceOhms":  8
+                        }
+                    ],
+        "source":  "mbox-example rendered speaker list"
+    },
+    {
+        "id":  "control-62p",
+        "model":  "Control 62P",
+        "category":  "pendant",
+        "options":  [
+                        {
+                            "label":  "16 ohms direct",
+                            "kind":  "direct",
+                            "watts":  null,
+                            "impedanceOhms":  16
+                        }
+                    ],
+        "source":  "mbox-example rendered speaker list"
+    },
+    {
+        "id":  "control-64p-t",
+        "model":  "Control 64P/T",
+        "category":  "pendant",
+        "options":  [
+                        {
+                            "label":  "3.7W tap (70V only)",
+                            "kind":  "transformer",
+                            "watts":  3.7,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "7.5W tap",
+                            "kind":  "transformer",
+                            "watts":  7.5,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "15W tap",
+                            "kind":  "transformer",
+                            "watts":  15,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "30W tap",
+                            "kind":  "transformer",
+                            "watts":  30,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "8 ohms direct",
+                            "kind":  "direct",
+                            "watts":  null,
+                            "impedanceOhms":  8
+                        }
+                    ],
+        "source":  "mbox-example rendered speaker list"
+    },
+    {
+        "id":  "control-65p-t",
+        "model":  "Control 65P/T",
+        "category":  "pendant",
+        "options":  [
+                        {
+                            "label":  "7.5W tap (70V only)",
+                            "kind":  "transformer",
+                            "watts":  7.5,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "15W tap",
+                            "kind":  "transformer",
+                            "watts":  15,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "30W tap",
+                            "kind":  "transformer",
+                            "watts":  30,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "60W tap",
+                            "kind":  "transformer",
+                            "watts":  60,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "8 ohms direct",
+                            "kind":  "direct",
+                            "watts":  null,
+                            "impedanceOhms":  8
+                        }
+                    ],
+        "source":  "mbox-example rendered speaker list"
+    },
+    {
+        "id":  "control-67hc",
+        "model":  "Control 67HC",
+        "category":  "ceiling",
+        "options":  [
+                        {
+                            "label":  "7.5W tap (70V only)",
+                            "kind":  "transformer",
+                            "watts":  7.5,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "15W tap",
+                            "kind":  "transformer",
+                            "watts":  15,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "30W tap",
+                            "kind":  "transformer",
+                            "watts":  30,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "60W tap",
+                            "kind":  "transformer",
+                            "watts":  60,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "8 ohms direct",
+                            "kind":  "direct",
+                            "watts":  null,
+                            "impedanceOhms":  8
+                        }
+                    ],
+        "source":  "mbox-example rendered speaker list"
+    },
+    {
+        "id":  "control-67p-t",
+        "model":  "Control 67P/T",
+        "category":  "pendant",
+        "options":  [
+                        {
+                            "label":  "7.5W tap (70V only)",
+                            "kind":  "transformer",
+                            "watts":  7.5,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "15W tap",
+                            "kind":  "transformer",
+                            "watts":  15,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "30W tap",
+                            "kind":  "transformer",
+                            "watts":  30,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "60W tap",
+                            "kind":  "transformer",
+                            "watts":  60,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "8 ohms direct",
+                            "kind":  "direct",
+                            "watts":  null,
+                            "impedanceOhms":  8
+                        }
+                    ],
+        "source":  "mbox-example rendered speaker list"
+    },
+    {
+        "id":  "control-68hp",
+        "model":  "Control 68HP",
+        "category":  "pendant",
+        "options":  [
+                        {
+                            "label":  "8.5W tap (70V only)",
+                            "kind":  "transformer",
+                            "watts":  8.5,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "17W tap",
+                            "kind":  "transformer",
+                            "watts":  17,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "34W tap",
+                            "kind":  "transformer",
+                            "watts":  34,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "68W tap",
+                            "kind":  "transformer",
+                            "watts":  68,
+                            "impedanceOhms":  null
+                        },
+                        {
+                            "label":  "8 ohms direct",
+                            "kind":  "direct",
+                            "watts":  null,
+                            "impedanceOhms":  8
+                        }
+                    ],
+        "source":  "mbox-example rendered speaker list"
+    }
+]
