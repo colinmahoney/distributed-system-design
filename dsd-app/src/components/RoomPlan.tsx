@@ -13,9 +13,10 @@ function closestSpeakerPair(firstRow: LoudspeakerPosition[], secondRow: Loudspea
   return closest
 }
 
-export function RoomPlan({ config, results, showCoverage, showMeasurements }: {
+export function RoomPlan({ config, results, showSpeakers, showCoverage, showMeasurements }: {
   config: DesignConfiguration
   results: CalculationResults
+  showSpeakers: boolean
   showCoverage: boolean
   showMeasurements: boolean
 }) {
@@ -75,11 +76,11 @@ export function RoomPlan({ config, results, showCoverage, showMeasurements }: {
   }
 
   return (
-    <svg viewBox={`0 ${roomY - 50} ${diagramWidth} ${roomHeight + 60}`} role="img" aria-label="Top-down room loudspeaker layout">
+    <svg viewBox={`0 ${roomY - 50} ${diagramWidth} ${roomHeight + 60}`} role="img" aria-label={showSpeakers ? 'Top-down room loudspeaker layout' : 'Top-down room outline'}>
       <rect x={roomX} y={roomY} width={roomWidth} height={roomHeight} fill="#fff" />
       <clipPath id={clipId}><rect x={roomX} y={roomY} width={roomWidth} height={roomHeight} /></clipPath>
       <g clipPath={`url(#${clipId})`}>
-      {showCoverage && results.positions.map((position, index) => (
+      {showSpeakers && showCoverage && results.positions.map((position, index) => (
         <circle
           key={`coverage-${index}`}
           cx={roomX + position.x * scale}
@@ -94,13 +95,13 @@ export function RoomPlan({ config, results, showCoverage, showMeasurements }: {
       ))}
       </g>
       <rect x={roomX} y={roomY} width={roomWidth} height={roomHeight} fill="none" stroke="#242424" strokeWidth="3" />
-      {results.positions.map((position, index) => (
+      {showSpeakers && results.positions.map((position, index) => (
         <g key={index}>
           <circle cx={roomX + position.x * scale} cy={roomY + position.y * scale} r="8" fill="#ff7618" stroke="#fff" strokeWidth="2" />
           <circle cx={roomX + position.x * scale} cy={roomY + position.y * scale} r="2.5" fill="#242424" />
         </g>
       ))}
-      {showMeasurements && <g className="layout-measurements" aria-label="Wall offsets and speaker spacing">
+      {showSpeakers && showMeasurements && <g className="layout-measurements" aria-label="Wall offsets and speaker spacing">
         {horizontalSegments.map((segment, index) => {
           const isSpacing = segment.kind === 'S'
           const y = 'anchor' in segment

@@ -2,9 +2,10 @@ import { Dimension } from './Dimension'
 import type { ScreenProps } from './screenProps'
 import { Segmented } from './Segmented'
 
-export function RoomFields({ config, update, updateRequirements }: Omit<ScreenProps, 'results'>) {
-  const heightKey = config.category === 'ceiling' ? 'ceilingHeightMeters' : 'pendantHeightMeters'
-  const setRoom = (key: keyof typeof config.room) => (meters: number) =>
+type FieldProps = Omit<ScreenProps, 'results'>
+
+export function RoomFields({ config, update, updateRequirements }: FieldProps) {
+  const setRoom = (key: 'lengthMeters' | 'widthMeters') => (meters: number) =>
     updateRequirements({ room: { ...config.room, [key]: meters } })
   return (
     <>
@@ -15,8 +16,15 @@ export function RoomFields({ config, update, updateRequirements }: Omit<ScreenPr
       </div>
       <Dimension units={config.units} label="Room length" value={config.room.lengthMeters} onChange={setRoom('lengthMeters')} />
       <Dimension units={config.units} label="Room width" value={config.room.widthMeters} onChange={setRoom('widthMeters')} />
-      <Dimension key={heightKey} units={config.units} label={config.category === 'ceiling' ? 'Ceiling height' : 'Speaker height'}
-        value={config.room[heightKey]} onChange={setRoom(heightKey)} />
     </>
+  )
+}
+
+/** Asks for the ceiling height, or for the speakers' own height when they hang below it. */
+export function HeightField({ config, updateRequirements }: Omit<FieldProps, 'update'>) {
+  const heightKey = config.category === 'ceiling' ? 'ceilingHeightMeters' : 'pendantHeightMeters'
+  return (
+    <Dimension key={heightKey} units={config.units} label={config.category === 'ceiling' ? 'Ceiling height' : 'Speaker height'}
+      value={config.room[heightKey]} onChange={(meters) => updateRequirements({ room: { ...config.room, [heightKey]: meters } })} />
   )
 }

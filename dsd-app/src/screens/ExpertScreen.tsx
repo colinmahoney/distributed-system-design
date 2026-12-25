@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { NumberInput } from '../components/NumberInput'
-import { RoomFields } from '../components/RoomFields'
+import { HeightField, RoomFields } from '../components/RoomFields'
 import { RoomPlan } from '../components/RoomPlan'
 import type { ScreenProps } from '../components/screenProps'
 import { Segmented } from '../components/Segmented'
@@ -138,6 +138,7 @@ export function ExpertScreen(props: ScreenProps) {
     <main className="expert-screen">
       <div className="spec-bar">
         <RoomFields {...props} />
+        <HeightField {...props} />
         <label className="field target-field">
           <span className="field-label">Application</span>
           <select value={config.useCaseId} onChange={(event) => updateRequirements({ useCaseId: event.target.value, customTargetDb: null })}>
@@ -214,7 +215,7 @@ export function ExpertScreen(props: ScreenProps) {
               Show coverage
             </label>
           </div>
-          <RoomPlan config={config} results={results} showCoverage={config.showCoverage} showMeasurements />
+          <RoomPlan config={config} results={results} showSpeakers showCoverage={config.showCoverage} showMeasurements />
           <dl className="details">
             <dt>Quantity</dt><dd>{results.quantity}</dd>
             <dt>Spacing</dt><dd>{formatDistance(results.spacingX, config.units)} × {formatDistance(results.spacingY, config.units)}</dd>

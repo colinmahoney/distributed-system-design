@@ -1,4 +1,4 @@
-import { RoomFields } from '../components/RoomFields'
+import { HeightField, RoomFields } from '../components/RoomFields'
 import { RoomPlan } from '../components/RoomPlan'
 import type { ScreenProps } from '../components/screenProps'
 import { useCases } from '../data/useCases'
@@ -6,7 +6,7 @@ import { applyRecommendation, createSplEstimator, getConnectionOption, getProduc
 import type { LoudspeakerCategory, UseCase } from '../types'
 import { formatDistance } from '../utils/units'
 
-const steps = ['Ceiling', 'Room size', 'What you’ll hear', 'Your system']
+const steps = ['Room size', 'Ceiling', 'What you’ll hear', 'Your system']
 const ceilings: { category: LoudspeakerCategory; name: string; detail: string }[] = [
   { category: 'ceiling', name: 'Flat ceiling with space above it', detail: 'Tiles or plasterboard. Speakers fit flush.' },
   { category: 'pendant', name: 'Open or very high ceiling', detail: 'Exposed beams or concrete. Speakers hang down.' },
@@ -108,8 +108,15 @@ export function GuidedScreen({ step, onStepChange, ...props }: ScreenProps & { s
         <section className="guided-question">
           {step === 0 && (
             <>
+              <h1>How big is the room?</h1>
+              <p className="muted">Rough measurements are fine.</p>
+              <div className="guided-fields"><RoomFields {...props} /></div>
+            </>
+          )}
+          {step === 1 && (
+            <>
               <h1>What does the ceiling look like?</h1>
-              <p className="muted">This decides whether speakers sit in the ceiling or hang below it.</p>
+              <p className="muted">This decides whether speakers sit in the ceiling or hang below it, and how many you need.</p>
               <div className="option-list">
                 {ceilings.map((item) => (
                   <button key={item.category} type="button" className="option" aria-pressed={item.category === config.category}
@@ -118,17 +125,11 @@ export function GuidedScreen({ step, onStepChange, ...props }: ScreenProps & { s
                   </button>
                 ))}
               </div>
-            </>
-          )}
-          {step === 1 && (
-            <>
-              <h1>How big is the room?</h1>
-              <p className="muted">Rough measurements are fine. Together they set how many speakers you need.</p>
-              <div className="guided-fields"><RoomFields {...props} /></div>
+              <HeightField {...props} />
               <p className="muted">
                 {config.category === 'pendant'
-                  ? 'For speaker height, measure from the floor to where the speakers will hang, not to the ceiling. The higher they hang, the wider their sound spreads.'
-                  : 'Measure ceiling height from the floor. The higher the ceiling, the wider each speaker’s sound spreads.'}
+                  ? 'Measure from the floor to where the speakers will hang, not to the ceiling. The higher they hang, the wider their sound spreads.'
+                  : 'Measure from the floor. The higher the ceiling, the wider each speaker’s sound spreads.'}
               </p>
             </>
           )}
@@ -158,9 +159,11 @@ export function GuidedScreen({ step, onStepChange, ...props }: ScreenProps & { s
         </section>
         <section className="guided-plan">
           <h2>Your room from above</h2>
-          <RoomPlan config={config} results={results} showCoverage showMeasurements={false} />
-          <p><strong>{results.quantity} speakers</strong> are estimated to cover this room. Each circle shows the area one speaker covers.</p>
-          <p className="muted small">Demonstration results only. Acoustic calculations and loudspeaker specifications have not been validated.</p>
+          <RoomPlan config={config} results={results} showSpeakers={step > 0} showCoverage showMeasurements={false} />
+          {step === 0
+            ? <p>Next, tell us about the ceiling and we’ll place the speakers.</p>
+            : <p><strong>{results.quantity} speakers</strong> are estimated to cover this room. Each circle shows the area one speaker covers.</p>}
+          {step > 0 && <p className="muted small">Demonstration results only. Acoustic calculations and loudspeaker specifications have not been validated.</p>}
         </section>
       </div>
     </main>
