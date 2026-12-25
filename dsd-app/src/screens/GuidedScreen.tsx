@@ -6,7 +6,7 @@ import { applyRecommendation, createSplEstimator, getConnectionOption, getProduc
 import type { LoudspeakerCategory, UseCase } from '../types'
 import { formatDistance } from '../utils/units'
 
-const steps = ['Room size', 'What you’ll hear', 'Ceiling', 'Your system']
+const steps = ['Ceiling', 'Room size', 'What you’ll hear', 'Your system']
 const ceilings: { category: LoudspeakerCategory; name: string; detail: string }[] = [
   { category: 'ceiling', name: 'Flat ceiling with space above it', detail: 'Tiles or plasterboard. Speakers fit flush.' },
   { category: 'pendant', name: 'Open or very high ceiling', detail: 'Exposed beams or concrete. Speakers hang down.' },
@@ -108,12 +108,31 @@ export function GuidedScreen({ step, onStepChange, ...props }: ScreenProps & { s
         <section className="guided-question">
           {step === 0 && (
             <>
-              <h1>How big is the room?</h1>
-              <p className="muted">Rough measurements are fine. Size sets how many speakers you need, and height sets how far each one’s sound spreads.</p>
-              <div className="guided-fields"><RoomFields {...props} /></div>
+              <h1>What does the ceiling look like?</h1>
+              <p className="muted">This decides whether speakers sit in the ceiling or hang below it.</p>
+              <div className="option-list">
+                {ceilings.map((item) => (
+                  <button key={item.category} type="button" className="option" aria-pressed={item.category === config.category}
+                    onClick={() => { if (item.category !== config.category) updateRequirements({ category: item.category }) }}>
+                    <span><strong>{item.name}</strong><span className="muted">{item.detail}</span></span>
+                  </button>
+                ))}
+              </div>
             </>
           )}
           {step === 1 && (
+            <>
+              <h1>How big is the room?</h1>
+              <p className="muted">Rough measurements are fine. Together they set how many speakers you need.</p>
+              <div className="guided-fields"><RoomFields {...props} /></div>
+              <p className="muted">
+                {config.category === 'pendant'
+                  ? 'For speaker height, measure from the floor to where the speakers will hang, not to the ceiling. The higher they hang, the wider their sound spreads.'
+                  : 'Measure ceiling height from the floor. The higher the ceiling, the wider each speaker’s sound spreads.'}
+              </p>
+            </>
+          )}
+          {step === 2 && (
             <>
               <h1>What will people hear?</h1>
               <p className="muted">This sets how loud the system needs to be.</p>
@@ -129,24 +148,6 @@ export function GuidedScreen({ step, onStepChange, ...props }: ScreenProps & { s
                   </button>
                 ))}
               </div>
-            </>
-          )}
-          {step === 2 && (
-            <>
-              <h1>What does the ceiling look like?</h1>
-              <p className="muted">This decides whether speakers sit in the ceiling or hang below it.</p>
-              <div className="option-list">
-                {ceilings.map((item) => (
-                  <button key={item.category} type="button" className="option" aria-pressed={item.category === config.category}
-                    onClick={() => { if (item.category !== config.category) updateRequirements({ category: item.category }) }}>
-                    <span><strong>{item.name}</strong><span className="muted">{item.detail}</span></span>
-                  </button>
-                ))}
-              </div>
-              {config.category === 'pendant' && (
-                <p className="note">Hanging speakers use their own height: {formatDistance(config.room.pendantHeightMeters, config.units)} above the floor.{' '}
-                  <button type="button" className="text-button" onClick={() => onStepChange(0)}>Change speaker height</button></p>
-              )}
             </>
           )}
           {step === lastStep && <SystemStep {...props} />}
