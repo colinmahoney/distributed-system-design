@@ -39,7 +39,7 @@ export function exportPdf(
   pdf.setFontSize(9)
   pdf.text(`Dimensions: ${distance(config.room.lengthMeters)} x ${distance(config.room.widthMeters)}`, margin + 12, y + 38)
   pdf.text(`Mounting height: ${distance(config.category === 'ceiling' ? config.room.ceilingHeightMeters : config.room.pendantHeightMeters)}`, margin + 12, y + 56)
-  pdf.text(`Use case: ${useCase.name} (${useCase.targetSplDb} dB target)`, margin + 12, y + 74)
+  pdf.text(`Use case: ${useCase.name} (${results.targetSplDb} dB ${config.customTargetDb === null ? 'target' : 'custom target'})`, margin + 12, y + 74)
   y += 104
 
   pdf.setFont('helvetica', 'bold')

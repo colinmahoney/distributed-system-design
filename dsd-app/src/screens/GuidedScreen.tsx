@@ -3,7 +3,7 @@ import { RoomPlan } from '../components/RoomPlan'
 import type { ScreenProps } from '../components/screenProps'
 import { useCases } from '../data/useCases'
 import { applyRecommendation, createSplEstimator, getConnectionOption, getProduct } from '../services/calculations'
-import type { LoudspeakerCategory } from '../types'
+import type { LoudspeakerCategory, UseCase } from '../types'
 import { formatDistance } from '../utils/units'
 
 const steps = ['Room size', 'What you’ll hear', 'Ceiling', 'Your system']
@@ -15,9 +15,20 @@ const ceilings: { category: LoudspeakerCategory; name: string; detail: string }[
 // The loudness bars run from 60 to 100 dB, which spans every target.
 const barPosition = (spl: number) => `${Math.max(4, Math.min(100, (spl - 60) / 40 * 100))}%`
 
-function describeLevel(difference: number, isLowestSufficient: boolean) {
-  if (difference < 0) return `${Math.abs(difference).toFixed(1)} dB too quiet`
-  return isLowestSufficient || difference < 6 ? 'Loud enough' : 'Louder than needed'
+/** Says in everyday words what choosing a tap would mean for the room. */
+function describeTap(spl: number, target: number, suggestedSpl: number | undefined, isLoudest: boolean, useCase: UseCase) {
+  if (suggestedSpl === undefined && isLoudest) {
+    return { name: 'The closest we can get', reason: `The loudest this speaker goes, but still short of what you need. ${useCase.tooQuiet}` }
+  }
+  const shortfall = target - spl
+  if (shortfall >= 6) return { name: 'Much too quiet', reason: 'Not enough for this use, even with the system turned all the way up.' }
+  if (shortfall >= 3) return { name: 'Too quiet', reason: useCase.tooQuiet }
+  if (shortfall > 0) return { name: 'A little too quiet', reason: 'Choose this only if you’d be happy with it softer than you described.' }
+  const extra = spl - (suggestedSpl ?? target)
+  if (extra === 0) return { name: 'Right for this room', reason: 'Loud enough for what you described, without paying for amplifier power you won’t use.' }
+  if (extra < 5) return { name: 'Some extra volume', reason: 'Choose this if the room gets crowded or noisy and you’ll need to turn it up.' }
+  if (extra < 8) return { name: 'A lot of extra volume', reason: 'Choose this if you also hold events that are much louder than everyday use.' }
+  return { name: 'Far more than you need', reason: 'Hard to justify unless you plan to use the room very differently later.' }
 }
 
 function SystemStep({ config, results, update }: Omit<ScreenProps, 'updateRequirements'>) {
@@ -27,7 +38,7 @@ function SystemStep({ config, results, update }: Omit<ScreenProps, 'updateRequir
   const estimateSpl = createSplEstimator(config)
   const taps = product.options.filter((item) => item.kind === 'transformer')
   const target = results.targetSplDb
-  const lowestSufficientTap = taps.find((tap) => estimateSpl(tap) >= target)
+  const suggestedTap = taps.find((tap) => estimateSpl(tap) >= target)
   const dimensions = `${formatDistance(config.room.lengthMeters, config.units)} × ${formatDistance(config.room.widthMeters, config.units)}`
 
   return (
@@ -43,32 +54,37 @@ function SystemStep({ config, results, update }: Omit<ScreenProps, 'updateRequir
       ) : (
         <p className="note">No {config.category} speaker in the list reaches the {target} dB you need in this room. This is the closest. Ask an audio designer, or choose a quieter use.</p>
       )}
-      <h2>How much power should each speaker get?</h2>
+      <h2>How loud should it be able to go?</h2>
       {taps.length > 0 ? (
         <>
-          <p className="muted">This setting is called the tap. Each doubling adds about 3 dB, a small but noticeable step up, and uses twice the amplifier power.</p>
+          <p>We’ve picked a setting for you, so you can leave this as it is. It works like choosing a light bulb: a higher wattage can go louder, but it needs a bigger amplifier. You can always turn the system down, but never above the limit you choose here.</p>
           <div className="option-list">
             {taps.map((tap) => {
               const spl = estimateSpl(tap)
+              const { name, reason } = describeTap(spl, target, suggestedTap && estimateSpl(suggestedTap), tap === taps.at(-1), useCase)
               return (
                 <button key={tap.label} type="button" className="option tap-option" aria-pressed={tap.label === config.connectionOption}
                   onClick={() => update({ connectionOption: tap.label, manualConnectionOverride: true })}>
-                  <strong>{tap.watts} W</strong>
+                  <span className="tap-heading">
+                    <strong>{name}</strong>
+                    {tap === suggestedTap && <span className="tag">Suggested</span>}
+                  </span>
+                  <span className="tap-watts">{tap.watts} W per speaker</span>
+                  <span className="tap-reason">{reason}</span>
                   <span className="level-bar" aria-hidden="true">
                     <span className="level-fill" style={{ width: barPosition(spl) }} />
                     <span className="level-target" style={{ left: barPosition(target) }} />
                   </span>
-                  <span>{describeLevel(Number((spl - target).toFixed(1)), tap === lowestSufficientTap)}</span>
                 </button>
               )
             })}
           </div>
-          <p className="muted small">The black line marks the {target} dB your room needs.</p>
+          <p className="muted small">The orange bar shows how loud each setting can go. The black line is how loud this room needs to be.</p>
         </>
-      ) : <p className="muted">This speaker connects directly to the amplifier, so there is no tap to choose.</p>}
-      {taps.length > 0 && option.kind === 'direct' && <p className="note">This design uses the {option.label} connection, so no tap is in use.</p>}
+      ) : <p className="muted">This speaker connects directly to the amplifier, so there is no volume limit to choose.</p>}
+      {taps.length > 0 && option.kind === 'direct' && <p className="note">This design uses the {option.label} connection, so none of these settings is in use.</p>}
       <p>
-        <strong>For your installer:</strong> {results.quantity} × {product.model}, {option.label}
+        <strong>For your installer:</strong> {results.quantity} × {product.model}, {option.kind === 'transformer' ? `set to the ${option.label}` : option.label}
         {results.transformerLoadWatts !== null && `, ${results.transformerLoadWatts} W total`}, spaced{' '}
         {formatDistance(results.spacingX, config.units)} × {formatDistance(results.spacingY, config.units)}.
       </p>
@@ -101,10 +117,13 @@ export function GuidedScreen({ step, onStepChange, ...props }: ScreenProps & { s
             <>
               <h1>What will people hear?</h1>
               <p className="muted">This sets how loud the system needs to be.</p>
+              {config.customTargetDb !== null && (
+                <p className="note">This design uses a custom target of {config.customTargetDb} dB, set in Expert. Choosing an answer here replaces it.</p>
+              )}
               <div className="option-list">
                 {useCases.map((item) => (
                   <button key={item.id} type="button" className="option" aria-pressed={item.id === config.useCaseId}
-                    onClick={() => updateRequirements({ useCaseId: item.id })}>
+                    onClick={() => updateRequirements({ useCaseId: item.id, customTargetDb: null })}>
                     <span><strong>{item.plainName}</strong><span className="muted">{item.examples}</span></span>
                     <span className="muted">{item.targetSplDb} dB</span>
                   </button>

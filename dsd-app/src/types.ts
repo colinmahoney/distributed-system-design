@@ -35,6 +35,8 @@ export interface UseCase {
   /** Plain-language wording for the guided route. */
   plainName: string
   examples: string
+  /** What goes wrong if the system cannot reach the target. */
+  tooQuiet: string
   targetSplDb: number
   demonstrated: true
 }
@@ -45,6 +47,8 @@ export interface DesignConfiguration {
   room: Room
   category: LoudspeakerCategory
   useCaseId: string
+  /** Replaces the use case's target when an expert sets their own. */
+  customTargetDb: number | null
   productId: string
   connectionOption: string
   arrangement: Arrangement

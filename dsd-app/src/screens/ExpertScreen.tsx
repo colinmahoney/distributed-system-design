@@ -1,14 +1,20 @@
 import { useState } from 'react'
+import { NumberInput } from '../components/NumberInput'
 import { RoomFields } from '../components/RoomFields'
 import { RoomPlan } from '../components/RoomPlan'
 import type { ScreenProps } from '../components/screenProps'
 import { Segmented } from '../components/Segmented'
 import { useCases } from '../data/useCases'
 import { applyRecommendation, createSplEstimator, getConnectionOption, getProduct, getProducts, searchProducts } from '../services/calculations'
+import { groupModels, modelFamily, type ModelGroup, SUITED_RANGE_DB, suitsTarget } from '../services/modelGroups'
 import type { Loudspeaker, LoudspeakerConnectionOption } from '../types'
 import { readStored, writeStored } from '../utils/storage'
 import { formatDifference, formatDistance } from '../utils/units'
 
+const MIN_TARGET_DB = 50
+const MAX_TARGET_DB = 115
+// Short lists open every group, so there is nothing left to click.
+const SHORT_LIST = 12
 const FAVORITES_KEY = 'dsd-favorite-models'
 
 function readFavorites(): string[] {
@@ -19,7 +25,8 @@ function readFavorites(): string[] {
 export function ExpertScreen(props: ScreenProps) {
   const { config, results, update, updateRequirements } = props
   const [search, setSearch] = useState('')
-  const [onlyMeetsTarget, setOnlyMeetsTarget] = useState(false)
+  const [showAll, setShowAll] = useState(false)
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({})
   const [favorites, setFavorites] = useState(readFavorites)
 
   const { recommendation, targetSplDb } = results
@@ -31,12 +38,32 @@ export function ExpertScreen(props: ScreenProps) {
 
   const estimateSpl = createSplEstimator(config)
   const differenceFor = (option: LoudspeakerConnectionOption) => Number((estimateSpl(option) - targetSplDb).toFixed(1))
-  const matches = searchProducts(getProducts(config.category), search)
-    .filter((item) => !onlyMeetsTarget || item.options.some((option) => differenceFor(option) >= 0))
-  const models = [
-    ...matches.filter((item) => favorites.includes(item.id)),
-    ...matches.filter((item) => !favorites.includes(item.id)),
+  const useCase = useCases.find((item) => item.id === config.useCaseId) ?? useCases[0]
+  const targetName = config.customTargetDb === null ? useCase.name : `${targetSplDb} dB`
+
+  const allModels = getProducts(config.category)
+  const suitedModels = allModels.filter((item) => suitsTarget(item, targetSplDb, estimateSpl))
+  const isSearching = search.trim() !== ''
+  // A search covers every model. The current, recommended and favorite models always stay in the list.
+  const models = isSearching
+    ? searchProducts(allModels, search)
+    : allModels.filter((item) => showAll || suitedModels.includes(item) || favorites.includes(item.id)
+      || item.id === config.productId || item.id === recommendation.productId)
+  const favoriteModels = models.filter((item) => favorites.includes(item.id))
+  const groups = [
+    ...(favoriteModels.length > 0 ? [{ label: 'Favorites', models: favoriteModels }] : []),
+    ...groupModels(models.filter((item) => !favorites.includes(item.id))),
   ]
+  // Keyed by number family, because a label's range shifts as the list is filtered.
+  const groupKey = (group: ModelGroup) => group.label === 'Favorites' ? group.label : modelFamily(group.models[0])
+  const isOpen = (group: ModelGroup) => isSearching || models.length <= SHORT_LIST || (openGroups[groupKey(group)]
+    ?? (group.label === 'Favorites' || group.models.some((item) => item.id === config.productId || item.id === recommendation.productId)))
+
+  const selectConnection = (item: Loudspeaker, option: LoudspeakerConnectionOption) => {
+    // Keeps the groups on screen as they are, rather than closing the previous model's group mid-click.
+    setOpenGroups(Object.fromEntries([...Object.entries(openGroups), ...groups.filter(isOpen).map((group) => [groupKey(group), true])]))
+    update({ productId: item.id, connectionOption: option.label, manualModelOverride: true, manualConnectionOverride: true })
+  }
 
   const toggleFavorite = (id: string) => {
     const next = favorites.includes(id) ? favorites.filter((item) => item !== id) : [...favorites, id]
@@ -66,12 +93,7 @@ export function ExpertScreen(props: ScreenProps) {
                   className={difference >= 0 ? 'tap meets' : 'tap'}
                   aria-pressed={item.id === config.productId && option.label === config.connectionOption}
                   aria-label={`${item.model}, ${option.label}, ${formatDifference(difference)} against target${isSuggested ? ', recommended' : ''}`}
-                  onClick={() => update({
-                    productId: item.id,
-                    connectionOption: option.label,
-                    manualModelOverride: true,
-                    manualConnectionOverride: true,
-                  })}>
+                  onClick={() => selectConnection(item, option)}>
                   <strong>{option.kind === 'direct' ? `${option.impedanceOhms} Ω` : `${option.watts} W`}</strong>
                   <span>{formatDifference(difference)}</span>
                   {option.label.includes('70V only') && <em>70V only</em>}
@@ -85,14 +107,41 @@ export function ExpertScreen(props: ScreenProps) {
     )
   }
 
+  const renderGroup = (group: ModelGroup) => {
+    const open = isOpen(group)
+    const reaching = group.models.filter((item) => item.options.some((option) => differenceFor(option) >= 0)).length
+    const canToggle = !isSearching && models.length > SHORT_LIST
+    const summary = (
+      <>
+        <strong>{group.label}</strong>
+        <span className="muted">{group.models.length} {group.models.length === 1 ? 'model' : 'models'}{(showAll || isSearching) && `, ${reaching} can reach the target`}</span>
+      </>
+    )
+    return (
+      <tbody key={groupKey(group)}>
+        <tr className="group-row">
+          <th scope="rowgroup" colSpan={2}>
+            {canToggle ? (
+              <button type="button" aria-expanded={open} onClick={() => setOpenGroups({ ...openGroups, [groupKey(group)]: !open })}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+                {summary}
+              </button>
+            ) : <div>{summary}</div>}
+          </th>
+        </tr>
+        {open && group.models.map(renderRow)}
+      </tbody>
+    )
+  }
+
   return (
     <main className="expert-screen">
       <div className="spec-bar">
         <RoomFields {...props} />
         <label className="field target-field">
-          <span className="field-label">Use case and target SPL</span>
-          <select value={config.useCaseId} onChange={(event) => updateRequirements({ useCaseId: event.target.value })}>
-            {useCases.map((item) => <option key={item.id} value={item.id}>{item.name}, {item.targetSplDb} dB</option>)}
+          <span className="field-label">Application</span>
+          <select value={config.useCaseId} onChange={(event) => updateRequirements({ useCaseId: event.target.value, customTargetDb: null })}>
+            {useCases.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
           </select>
         </label>
         <div className="field">
@@ -100,6 +149,18 @@ export function ExpertScreen(props: ScreenProps) {
           <Segmented label="Mounting" value={config.category}
             onChange={(category) => { if (category !== config.category) { setSearch(''); updateRequirements({ category }) } }}
             options={[{ value: 'ceiling', label: 'Ceiling' }, { value: 'pendant', label: 'Pendant' }]} />
+        </div>
+        <div className="field">
+          <span className="field-label">Target SPL</span>
+          <div className="dimension-inputs">
+            <NumberInput label="Target SPL in dB" value={String(targetSplDb)} step="any" min={MIN_TARGET_DB} max={MAX_TARGET_DB}
+              isValid={(entered) => entered >= MIN_TARGET_DB && entered <= MAX_TARGET_DB}
+              onCommit={(entered) => updateRequirements({ customTargetDb: entered === useCase.targetSplDb ? null : Number(entered.toFixed(1)) })} />
+            <span>dB</span>
+            {config.customTargetDb !== null && (
+              <button type="button" className="text-button" onClick={() => updateRequirements({ customTargetDb: null })}>Reset to {useCase.targetSplDb} dB</button>
+            )}
+          </div>
         </div>
       </div>
       <div className="expert-body">
@@ -109,16 +170,20 @@ export function ExpertScreen(props: ScreenProps) {
               <span className="field-label">Search models</span>
               <input type="search" placeholder="Type a model name" value={search} onChange={(event) => setSearch(event.target.value)} />
             </label>
-            <label className="check-row">
-              <input type="checkbox" checked={onlyMeetsTarget} onChange={(event) => setOnlyMeetsTarget(event.target.checked)} />
-              Meets target only
-            </label>
+            <Segmented label="Models to show" value={showAll ? 'all' : 'suited'} onChange={(value) => setShowAll(value === 'all')}
+              options={[{ value: 'suited', label: `Suits ${targetName} (${suitedModels.length})` }, { value: 'all', label: `All (${allModels.length})` }]} />
           </div>
-          <p className="muted"><strong>{models.length} {models.length === 1 ? 'model' : 'models'}.</strong> Each button is a tap or direct connection, with its level against target. Orange meets it.</p>
+          <p className="muted">
+            {isSearching
+              ? `Searching all ${allModels.length} ${config.category} models: ${models.length} found.`
+              : showAll
+                ? 'Each button is a tap or direct connection, with its level against target. Orange meets it.'
+                : `Models with a tap or direct connection from 0 to ${SUITED_RANGE_DB} dB above target, plus your current, recommended and favorite models. Orange buttons meet the target.`}
+          </p>
           <div className="model-table" tabIndex={0} role="region" aria-label="Model list">
             {models.length > 0
-              ? <table><thead><tr><th scope="col">Model</th><th scope="col">Tap / direct impedance</th></tr></thead><tbody>{models.map(renderRow)}</tbody></table>
-              : <p className="empty">No models match. Clear the search{onlyMeetsTarget && ' or turn off “Meets target only”'}.</p>}
+              ? <table><thead><tr><th scope="col">Model</th><th scope="col">Tap / direct impedance</th></tr></thead>{groups.map(renderGroup)}</table>
+              : <p className="empty">No {config.category} models match that search.</p>}
           </div>
         </section>
         <section className="design-panel" aria-label="Current design">

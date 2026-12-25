@@ -61,6 +61,10 @@ function getUseCase(config: DesignConfiguration) {
   return useCases.find((item) => item.id === config.useCaseId) ?? useCases[0]
 }
 
+export function getTargetSpl(config: DesignConfiguration): number {
+  return config.customTargetDb ?? getUseCase(config).targetSplDb
+}
+
 function getCoverageLayout(config: DesignConfiguration): LayoutResult {
   // A zero dimension would ask for an infinite number of speakers.
   const length = Math.max(MIN_DIMENSION_METERS, config.room.lengthMeters)
@@ -87,7 +91,7 @@ export function createSplEstimator(config: DesignConfiguration): (option: Loudsp
 
 /** Recommends the first listed model with a tap that reaches the target, or the closest one if none does. */
 export function getRecommendation(config: DesignConfiguration): Recommendation {
-  const target = getUseCase(config).targetSplDb
+  const target = getTargetSpl(config)
   const estimateSpl = createSplEstimator(config)
   let closest: { productId: string; connectionOption: string; spl: number } | undefined
 
@@ -110,7 +114,7 @@ export function applyRecommendation(config: DesignConfiguration): DesignConfigur
 }
 
 export function calculateResults(config: DesignConfiguration): CalculationResults {
-  const targetSplDb = getUseCase(config).targetSplDb
+  const targetSplDb = getTargetSpl(config)
   const connectionOption = getConnectionOption(getProduct(config.productId), config.connectionOption)
   const layout = getCoverageLayout(config)
   const estimatedSplDb = createSplEstimator(config)(connectionOption)

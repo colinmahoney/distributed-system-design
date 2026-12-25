@@ -1,11 +1,12 @@
-export function Segmented<T extends string>({ label, options, value, onChange }: {
+export function Segmented<T extends string>({ label, options, value, onChange, onDark = false }: {
   label: string
   options: { value: T; label: string }[]
   value: T
   onChange: (value: T) => void
+  onDark?: boolean
 }) {
   return (
-    <div className="segmented" role="group" aria-label={label}>
+    <div className={onDark ? 'segmented on-dark' : 'segmented'} role="group" aria-label={label}>
       {options.map((option) => (
         <button key={option.value} type="button" aria-pressed={option.value === value} onClick={() => onChange(option.value)}>
           {option.label}

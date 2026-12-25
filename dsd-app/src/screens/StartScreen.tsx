@@ -10,7 +10,7 @@ export function StartScreen({ remember, onRememberChange, onChoose }: {
   return (
     <main className="start-screen">
       <h1>How do you want to start?</h1>
-      <p className="lead muted">Both routes open the same design, so you can switch at any point.</p>
+      <p className="lead muted">Both routes open the same design, so you can switch between Guided and Expert at any point.</p>
       <div className="start-choices">
         <section className="start-guided">
           <h2>Help me choose</h2>

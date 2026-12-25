@@ -33,9 +33,10 @@ npm run lint
 
 ## Two routes, one design
 
-- **Guided** (`src/screens/GuidedScreen.tsx`): three plain-language questions, then a suggested system with each tap described as too quiet or loud enough.
-- **Expert** (`src/screens/ExpertScreen.tsx`): every model and tap in one grid, with the level against target for each.
+- **Guided** (`src/screens/GuidedScreen.tsx`): three plain-language questions, then a suggested system with each tap explained in everyday words.
+- **Expert** (`src/screens/ExpertScreen.tsx`): every model and tap in one grid, grouped by model number, with the level against target for each. Experts can also set their own target level.
 - Both routes edit the same design, held in `src/App.tsx`. The speaker follows the recommendation until the user picks a model in the expert route.
+- The expert list starts with models that suit the application: those with a connection from 0 to 8 dB above target (`src/services/modelGroups.ts`). That range is a placeholder until approved application guidance is available.
 - The remembered start route and favorite models are kept in the browser's local storage.
 - The recommendation is the first listed model with a tap that reaches the target, or the closest one if none does.
 

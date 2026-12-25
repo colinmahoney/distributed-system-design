@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import './App.css'
 import jblProfessionalLogo from './assets/jbl-professional-logo.png'
+import { Segmented } from './components/Segmented'
 import { useCases } from './data/useCases'
 import { ExpertScreen } from './screens/ExpertScreen'
 import { GuidedScreen } from './screens/GuidedScreen'
@@ -24,6 +25,7 @@ const createInitialConfig = () => applyRecommendation({
   },
   category: 'ceiling',
   useCaseId: 'background',
+  customTargetDb: null,
   productId: getProducts('ceiling')[0].id,
   connectionOption: '',
   arrangement: 'square',
@@ -80,9 +82,8 @@ function App() {
               onChange={(event) => update({ project: { ...config.project, name: event.target.value } })} />
             <input type="date" aria-label="Project date" value={config.project.date}
               onChange={(event) => update({ project: { ...config.project, date: event.target.value } })} />
-            <button type="button" className="link-button" onClick={() => setRoute(route === 'guided' ? 'expert' : 'guided')}>
-              {route === 'guided' ? 'Show all settings' : 'Guide me instead'}
-            </button>
+            <Segmented label="Mode" value={route} onChange={setRoute} onDark
+              options={[{ value: 'guided', label: 'Guided' }, { value: 'expert', label: 'Expert' }]} />
             <button type="button" className="primary-button" onClick={runExport}>Export PDF</button>
           </div>
         )}

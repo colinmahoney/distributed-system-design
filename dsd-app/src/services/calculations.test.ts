@@ -8,6 +8,7 @@ const config: DesignConfiguration = {
   room: { lengthMeters: 7.3152, widthMeters: 7.3152, ceilingHeightMeters: 2.7432, pendantHeightMeters: 2.7432 },
   category: 'ceiling',
   useCaseId: 'background',
+  customTargetDb: null,
   productId: 'control-12c-t',
   connectionOption: '15W tap',
   arrangement: 'square',
@@ -87,6 +88,13 @@ describe('demonstration calculation engine', () => {
     const recommended = applyRecommendation({ ...config, useCaseId })
     expect(getRecommendation(recommended).meetsTarget).toBe(true)
     expect(calculateResults(recommended).meetsTarget).toBe(true)
+  })
+
+  it('uses a custom target in place of the use case target', () => {
+    const recommended = applyRecommendation({ ...config, customTargetDb: 88 })
+    const results = calculateResults(recommended)
+    expect(results.targetSplDb).toBe(88)
+    expect(results.estimatedSplDb).toBeGreaterThanOrEqual(88)
   })
 
   it('says so when no listed model reaches the target', () => {

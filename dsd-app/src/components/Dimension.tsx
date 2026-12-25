@@ -1,38 +1,21 @@
-import { useState } from 'react'
 import type { UnitSystem } from '../types'
 import { feetInchesToMeters, metersToFeetInches } from '../utils/units'
+import { NumberInput } from './NumberInput'
 
 const MAX_METERS = 150
 
-function NumberInput({ label, value, step, toMeters, onCommit }: {
+function MetersInput({ toMeters, onChange, ...input }: {
   label: string
   value: string
   step: string
   toMeters: (entered: number) => number
-  onCommit: (meters: number) => void
+  onChange: (meters: number) => void
 }) {
-  // Holds what is being typed, so a half-finished or empty entry never reaches the calculations.
-  const [draft, setDraft] = useState<string | null>(null)
-  const isValid = (text: string) => {
-    const meters = toMeters(Number(text))
-    return text !== '' && meters > 0 && meters <= MAX_METERS
+  const isValid = (entered: number) => {
+    const meters = toMeters(entered)
+    return meters > 0 && meters <= MAX_METERS
   }
-  return (
-    <input
-      aria-label={label}
-      aria-invalid={draft !== null && !isValid(draft)}
-      type="number"
-      min="0"
-      step={step}
-      value={draft ?? value}
-      onChange={(event) => {
-        const text = event.target.value
-        setDraft(text)
-        if (isValid(text)) onCommit(toMeters(Number(text)))
-      }}
-      onBlur={() => setDraft(null)}
-    />
-  )
+  return <NumberInput {...input} isValid={isValid} onCommit={(entered) => onChange(toMeters(entered))} />
 }
 
 export function Dimension({ units, label, value, onChange }: {
@@ -47,17 +30,17 @@ export function Dimension({ units, label, value, onChange }: {
       <span className="field-label">{label}</span>
       {units === 'imperial' ? (
         <div className="dimension-inputs">
-          <NumberInput label={`${label} feet`} value={String(feet)} step="1"
-            toMeters={(entered) => entered < 0 ? NaN : feetInchesToMeters(entered, inches)} onCommit={onChange} />
+          <MetersInput label={`${label} feet`} value={String(feet)} step="1"
+            toMeters={(entered) => entered < 0 ? NaN : feetInchesToMeters(entered, inches)} onChange={onChange} />
           <span>ft</span>
-          <NumberInput label={`${label} inches`} value={String(inches)} step="any"
-            toMeters={(entered) => feetInchesToMeters(feet, entered)} onCommit={onChange} />
+          <MetersInput label={`${label} inches`} value={String(inches)} step="any"
+            toMeters={(entered) => feetInchesToMeters(feet, entered)} onChange={onChange} />
           <span>in</span>
         </div>
       ) : (
         <div className="dimension-inputs">
-          <NumberInput label={`${label} meters`} value={value.toFixed(2)} step="any"
-            toMeters={(entered) => entered} onCommit={onChange} />
+          <MetersInput label={`${label} meters`} value={value.toFixed(2)} step="any"
+            toMeters={(entered) => entered} onChange={onChange} />
           <span>m</span>
         </div>
       )}
