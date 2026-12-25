@@ -75,13 +75,16 @@ function App() {
           <img src={jblProfessionalLogo} alt="" />
         </button>
         <span className="brand-name">Distributed System Design</span>
-        <span className="demo-badge">Prototype</span>
         {route && (
-          <div className="header-actions">
+          <div className="project-fields">
             <input className="project-name" aria-label="Project name" placeholder="Project name" value={config.project.name}
               onChange={(event) => update({ project: { ...config.project, name: event.target.value } })} />
             <input type="date" aria-label="Project date" value={config.project.date}
               onChange={(event) => update({ project: { ...config.project, date: event.target.value } })} />
+          </div>
+        )}
+        {route && (
+          <div className="header-actions">
             <Segmented label="Mode" value={route} onChange={setRoute} onDark
               options={[{ value: 'guided', label: 'Guided' }, { value: 'expert', label: 'Expert' }]} />
             <button type="button" className="primary-button" onClick={runExport}>Export PDF</button>

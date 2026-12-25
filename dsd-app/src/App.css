@@ -38,10 +38,10 @@
 .brand-button { padding: 0; border: 0; background: none; line-height: 0; }
 .brand-button img { height: 52px; width: auto; }
 .brand-name { font-weight: 600; }
-.demo-badge { padding: 2px 8px; border: 1px solid #8a8a8a; border-radius: 3px; color: #d0d0d0; font-size: 13px; }
 .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-left: auto; }
-.header-actions input { height: 44px; min-width: 0; padding: 0 10px; border: 1px solid #767676; border-radius: 4px; background: #2e2e2e; color: #fff; color-scheme: dark; }
-.header-actions .project-name { width: 240px; }
+.project-fields { display: flex; flex-wrap: wrap; gap: 8px 12px; margin-left: 18px; padding-left: 32px; border-left: 1px solid #5a5a5a; }
+.project-fields input { height: 44px; min-width: 0; padding: 0 10px; border: 1px solid #767676; border-radius: 4px; background: #2e2e2e; color: #fff; color-scheme: dark; }
+.project-fields .project-name { width: 240px; }
 
 /* Start */
 .start-screen { width: 100%; max-width: 1120px; margin: 0 auto; padding: 56px 24px; display: flex; flex-direction: column; gap: 10px; }
@@ -134,13 +134,14 @@
   .app-shell:has(.expert-screen) { height: 100vh; }
 }
 @media (max-width: 999px) {
+  .project-fields { order: 1; width: 100%; margin-left: 0; padding-left: 0; border-left: 0; }
   .guided-body, .expert-body { grid-template-columns: minmax(0, 1fr); }
   .model-table { max-height: 480px; }
 }
 @media (max-width: 600px) {
   .topbar, .spec-bar, .model-panel, .design-panel { padding-left: 16px; padding-right: 16px; }
   .header-actions { margin-left: 0; }
-  .header-actions .project-name { width: 100%; }
+  .project-fields .project-name { flex: 1 1 160px; width: auto; }
   .steps { gap: 0 18px; padding: 0 16px; }
   .guided-question, .guided-plan { padding: 24px 16px; }
   .start-screen { padding: 32px 16px; }
