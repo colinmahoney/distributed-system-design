@@ -1,8 +1,9 @@
 import productsData from '../data/products.json'
 import { useCases } from '../data/useCases'
-import type { CalculationResults, DesignConfiguration, Loudspeaker, LoudspeakerConnectionOption, LoudspeakerPosition, Recommendation } from '../types'
+import type { CalculationResults, DesignConfiguration, LayoutResult, Loudspeaker, LoudspeakerConnectionOption, LoudspeakerPosition, Recommendation } from '../types'
 
 const products = productsData as Loudspeaker[]
+const MIN_DIMENSION_METERS = 0.3
 
 export function getProducts(category?: Loudspeaker['category']): Loudspeaker[] {
   return category ? products.filter((product) => product.category === category) : products
@@ -25,20 +26,14 @@ export function getConnectionOption(product: Loudspeaker, label: string): Loudsp
   return option
 }
 
-export function getInitialSpeakerChoice(category: Loudspeaker['category']): { product: Loudspeaker; option: LoudspeakerConnectionOption } {
-  const categoryProducts = getProducts(category)
-  const product = categoryProducts.find((item) => item.options.some((option) => option.kind === 'transformer'))
-    ?? categoryProducts[0]
-  return { product, option: product.options[0] }
-}
-
 export function generateLayout(
   roomLength: number,
   roomWidth: number,
   arrangement: DesignConfiguration['arrangement'],
   quantity: number,
 ): { quantity: number; positions: LoudspeakerPosition[]; spacingX: number; spacingY: number } {
-  const columns = Math.max(1, Math.ceil(Math.sqrt(quantity * roomLength / roomWidth)))
+  // Columns run across the width, so a wider room needs more of them. The epsilon absorbs unit-conversion rounding.
+  const columns = Math.max(1, Math.ceil(Math.sqrt(quantity * roomWidth / roomLength) - 1e-9))
   const rows = Math.max(1, Math.ceil(quantity / columns))
   const actualQuantity = rows * columns
   const spacingX = roomWidth / (columns + 1)
@@ -58,65 +53,78 @@ export function generateLayout(
   return { quantity: actualQuantity, positions, spacingX, spacingY }
 }
 
-export function getRecommendation(config: DesignConfiguration): Recommendation {
-  const area = config.room.lengthMeters * config.room.widthMeters
-  const useCase = useCases.find((item) => item.id === config.useCaseId) ?? useCases[0]
-  const categoryProducts = getProducts(config.category)
-  const transformerProducts = categoryProducts.filter((candidate) =>
-    candidate.options.some((option) => option.kind === 'transformer'))
-  const candidates = transformerProducts.length > 0 ? transformerProducts : categoryProducts
-  const product = candidates[Math.min(area > 55 ? 1 : 0, candidates.length - 1)]
-  const transformerOptions = product.options.filter((option) => option.kind === 'transformer')
-  const optionIndex = useCase.targetSplDb >= 95 ? 2 : useCase.targetSplDb >= 85 ? 1 : 0
-  const option = transformerOptions[Math.min(optionIndex, transformerOptions.length - 1)] ?? product.options[0]
-  const coverageFactor = config.category === 'ceiling' ? 7.5 : 9
-  const quantityEstimate = Math.max(4, Math.ceil(area / coverageFactor))
-  const layout = generateLayout(config.room.lengthMeters, config.room.widthMeters, config.arrangement, quantityEstimate)
+function getMountingHeight(config: DesignConfiguration): number {
+  return config.category === 'ceiling' ? config.room.ceilingHeightMeters : config.room.pendantHeightMeters
+}
 
-  return {
-    productId: product.id,
-    connectionOption: option.label,
-    quantity: layout.quantity,
-    arrangement: config.arrangement,
-    reasoning: 'Demonstration recommendation based on room area, category, and use-case placeholder target.',
+function getUseCase(config: DesignConfiguration) {
+  return useCases.find((item) => item.id === config.useCaseId) ?? useCases[0]
+}
+
+function getCoverageLayout(config: DesignConfiguration): LayoutResult {
+  // A zero dimension would ask for an infinite number of speakers.
+  const length = Math.max(MIN_DIMENSION_METERS, config.room.lengthMeters)
+  const width = Math.max(MIN_DIMENSION_METERS, config.room.widthMeters)
+  const demoCoverageAngle = config.category === 'ceiling' ? 100 : 120
+  const angleRadians = demoCoverageAngle * Math.PI / 180
+  const coverageRadiusMeters = Math.max(0.5, getMountingHeight(config) * Math.tan(angleRadians / 2))
+  const coverageArea = Math.PI * coverageRadiusMeters * coverageRadiusMeters
+  const quantityEstimate = Math.max(4, Math.ceil(length * width / Math.max(coverageArea * 0.72, 5)))
+  return { ...generateLayout(length, width, config.arrangement, quantityEstimate), coverageRadiusMeters }
+}
+
+/** Returns the illustrative SPL of any connection option in this room. */
+export function createSplEstimator(config: DesignConfiguration): (option: LoudspeakerConnectionOption) => number {
+  const height = getMountingHeight(config)
+  const { quantity } = getCoverageLayout(config)
+  return (option) => {
+    // Direct-ohm options use a fixed demo-only wattage baseline for the illustrative SPL estimate.
+    const demoWatts = option.watts ?? 15
+    const estimate = 86 + 10 * Math.log10(demoWatts / 7.5) - height * 0.8 - (quantity > 12 ? 1.5 : 0)
+    return Number(estimate.toFixed(1))
   }
 }
 
-export function calculateResults(config: DesignConfiguration): CalculationResults {
-  const product = getProduct(config.productId)
-  const useCase = useCases.find((item) => item.id === config.useCaseId) ?? useCases[0]
-  const height = config.category === 'ceiling'
-    ? config.room.ceilingHeightMeters
-    : config.room.pendantHeightMeters
-  const area = config.room.lengthMeters * config.room.widthMeters
-  const connectionOption = getConnectionOption(product, config.connectionOption)
-  const demoCoverageAngle = config.category === 'ceiling' ? 100 : 120
-  const angleRadians = demoCoverageAngle * Math.PI / 180
-  const coverageRadius = Math.max(0.5, height * Math.tan(angleRadians / 2))
-  const coverageArea = Math.PI * coverageRadius * coverageRadius
-  const quantityEstimate = Math.max(4, Math.ceil(area / Math.max(coverageArea * 0.72, 5)))
-  const layout = generateLayout(config.room.lengthMeters, config.room.widthMeters, config.arrangement, quantityEstimate)
+/** Recommends the first listed model with a tap that reaches the target, or the closest one if none does. */
+export function getRecommendation(config: DesignConfiguration): Recommendation {
+  const target = getUseCase(config).targetSplDb
+  const estimateSpl = createSplEstimator(config)
+  let closest: { productId: string; connectionOption: string; spl: number } | undefined
 
-  // Direct-ohm options use a fixed demo-only wattage baseline for the illustrative SPL estimate.
-  const demoWatts = connectionOption.watts ?? 15
-  const estimatedSpl = 86 + 10 * Math.log10(demoWatts / 7.5) - height * 0.8 - (layout.quantity > 12 ? 1.5 : 0)
-  const roundedSpl = Number(estimatedSpl.toFixed(1))
-  const difference = Number((roundedSpl - useCase.targetSplDb).toFixed(1))
-  const recommendation = getRecommendation(config)
+  for (const product of getProducts(config.category)) {
+    for (const option of product.options) {
+      if (option.kind !== 'transformer') continue
+      const spl = estimateSpl(option)
+      if (spl >= target) return { productId: product.id, connectionOption: option.label, meetsTarget: true }
+      if (!closest || spl > closest.spl) closest = { productId: product.id, connectionOption: option.label, spl }
+    }
+  }
+  if (!closest) throw new Error(`No transformer models are listed for ${config.category} mounting`)
+  return { productId: closest.productId, connectionOption: closest.connectionOption, meetsTarget: false }
+}
+
+/** Points the design at the recommended model and tap, and clears any manual choices. */
+export function applyRecommendation(config: DesignConfiguration): DesignConfiguration {
+  const { productId, connectionOption } = getRecommendation(config)
+  return { ...config, productId, connectionOption, manualModelOverride: false, manualConnectionOverride: false }
+}
+
+export function calculateResults(config: DesignConfiguration): CalculationResults {
+  const targetSplDb = getUseCase(config).targetSplDb
+  const connectionOption = getConnectionOption(getProduct(config.productId), config.connectionOption)
+  const layout = getCoverageLayout(config)
+  const estimatedSplDb = createSplEstimator(config)(connectionOption)
+  const differenceDb = Number((estimatedSplDb - targetSplDb).toFixed(1))
 
   return {
-    recommendation,
-    quantity: layout.quantity,
-    positions: layout.positions,
-    spacingX: layout.spacingX,
-    spacingY: layout.spacingY,
-    coverageRadiusMeters: coverageRadius,
-    estimatedSplDb: roundedSpl,
-    targetSplDb: useCase.targetSplDb,
-    differenceDb: difference,
-    transformerLoadWatts: connectionOption.kind === 'transformer'
-      ? layout.quantity * (connectionOption.watts ?? 0)
-      : null,
-    meetsTarget: difference >= 0,
+    ...layout,
+    recommendation: getRecommendation(config),
+    estimatedSplDb,
+    targetSplDb,
+    differenceDb,
+    transformerLoadWatts: connectionOption.watts === null
+      ? null
+      : Number((layout.quantity * connectionOption.watts).toFixed(1)),
+    meetsTarget: differenceDb >= 0,
   }
 }

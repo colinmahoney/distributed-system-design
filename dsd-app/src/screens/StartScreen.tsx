@@ -1,0 +1,35 @@
+import { getProducts } from '../services/calculations'
+
+export type Route = 'guided' | 'expert'
+
+export function StartScreen({ remember, onRememberChange, onChoose }: {
+  remember: boolean
+  onRememberChange: (remember: boolean) => void
+  onChoose: (route: Route) => void
+}) {
+  return (
+    <main className="start-screen">
+      <h1>How do you want to start?</h1>
+      <p className="lead muted">Both routes open the same design, so you can switch at any point.</p>
+      <div className="start-choices">
+        <section className="start-guided">
+          <h2>Help me choose</h2>
+          <p className="lead">Describe the room and what you’ll play in it. We’ll suggest the speakers, how many you need and where they go, and explain why.</p>
+          <p>3 short questions. No audio knowledge needed.</p>
+          <button type="button" className="secondary-button" onClick={() => onChoose('guided')}>Describe my room</button>
+        </section>
+        <section className="start-expert">
+          <h2>I know what I want</h2>
+          <p className="lead">Go straight to every model and tap on one screen, with the estimated level for each in your room.</p>
+          <p>{getProducts().length} ceiling and pendant models. Pick the model and tap in one click.</p>
+          <button type="button" className="primary-button" onClick={() => onChoose('expert')}>Open the workspace</button>
+        </section>
+      </div>
+      <label className="check-row">
+        <input type="checkbox" checked={remember} onChange={(event) => onRememberChange(event.target.checked)} />
+        Remember my choice and skip this screen next time
+      </label>
+      <p className="muted small">To come back here, select the JBL logo.</p>
+    </main>
+  )
+}

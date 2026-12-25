@@ -1,8 +1,8 @@
 import type { UseCase } from '../types'
 
 export const useCases: UseCase[] = [
-  { id: 'background', name: 'Background Music', targetSplDb: 70, demonstrated: true },
-  { id: 'speech', name: 'Speech / Paging', targetSplDb: 75, demonstrated: true },
-  { id: 'foreground', name: 'Foreground Music', targetSplDb: 85, demonstrated: true },
-  { id: 'high-energy', name: 'High-Energy Music', targetSplDb: 95, demonstrated: true },
+  { id: 'background', name: 'Background Music', plainName: 'Music under conversation', examples: 'Cafés, lobbies, waiting rooms', targetSplDb: 70, demonstrated: true },
+  { id: 'speech', name: 'Speech / Paging', plainName: 'Voices and announcements', examples: 'Meeting rooms, classrooms', targetSplDb: 75, demonstrated: true },
+  { id: 'foreground', name: 'Foreground Music', plainName: 'Music people come to hear', examples: 'Bars, shops with a strong mood', targetSplDb: 85, demonstrated: true },
+  { id: 'high-energy', name: 'High-Energy Music', plainName: 'Loud, energetic music', examples: 'Fitness studios, dance floors', targetSplDb: 95, demonstrated: true },
 ]

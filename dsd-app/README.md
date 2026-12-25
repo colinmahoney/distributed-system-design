@@ -31,6 +31,14 @@ npm run lint
 - PDF export uses jsPDF, an MIT-licensed library.
 - No backend, authentication, or database is required.
 
+## Two routes, one design
+
+- **Guided** (`src/screens/GuidedScreen.tsx`): three plain-language questions, then a suggested system with each tap described as too quiet or loud enough.
+- **Expert** (`src/screens/ExpertScreen.tsx`): every model and tap in one grid, with the level against target for each.
+- Both routes edit the same design, held in `src/App.tsx`. The speaker follows the recommendation until the user picks a model in the expert route.
+- The remembered start route and favorite models are kept in the browser's local storage.
+- The recommendation is the first listed model with a tap that reaches the target, or the closest one if none does.
+
 ## Main integration points
 
 - `src/data/products.json`: models and connection options extracted from the example UI

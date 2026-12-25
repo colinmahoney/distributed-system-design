@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { calculateResults, generateLayout, getProduct, getProducts, getRecommendation, searchProducts } from './calculations'
+import { applyRecommendation, calculateResults, generateLayout, getProduct, getProducts, getRecommendation, searchProducts } from './calculations'
 import type { DesignConfiguration } from '../types'
 
 const config: DesignConfiguration = {
@@ -72,5 +72,31 @@ describe('demonstration calculation engine', () => {
     const product = getProduct(recommendation.productId)
     expect(product.category).toBe(config.category)
     expect(product.options.some((option) => option.label === recommendation.connectionOption)).toBe(true)
+  })
+
+  it('puts more speakers along the longer side of the room', () => {
+    const columnsAndRows = (length: number, width: number) => {
+      const { positions } = generateLayout(length, width, 'square', 8)
+      return [Math.max(...positions.map((item) => item.column)) + 1, Math.max(...positions.map((item) => item.row)) + 1]
+    }
+    expect(columnsAndRows(12.192, 6.096)).toEqual([2, 4])
+    expect(columnsAndRows(6.096, 12.192)).toEqual([4, 2])
+  })
+
+  it.each(['background', 'speech', 'foreground', 'high-energy'])('recommends a tap that reaches the %s target', (useCaseId) => {
+    const recommended = applyRecommendation({ ...config, useCaseId })
+    expect(getRecommendation(recommended).meetsTarget).toBe(true)
+    expect(calculateResults(recommended).meetsTarget).toBe(true)
+  })
+
+  it('says so when no listed model reaches the target', () => {
+    const recommended = applyRecommendation({ ...config, category: 'pendant', useCaseId: 'high-energy' })
+    expect(getRecommendation(recommended).meetsTarget).toBe(false)
+    expect(calculateResults(recommended).meetsTarget).toBe(false)
+  })
+
+  it('stays finite when a room dimension is zero', () => {
+    const results = calculateResults({ ...config, room: { ...config.room, widthMeters: 0 } })
+    expect(Number.isFinite(results.quantity)).toBe(true)
   })
 })

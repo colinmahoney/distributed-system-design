@@ -32,6 +32,9 @@ export interface LoudspeakerConnectionOption {
 export interface UseCase {
   id: string
   name: string
+  /** Plain-language wording for the guided route. */
+  plainName: string
+  examples: string
   targetSplDb: number
   demonstrated: true
 }
@@ -60,9 +63,7 @@ export interface LoudspeakerPosition {
 export interface Recommendation {
   productId: string
   connectionOption: string
-  quantity: number
-  arrangement: Arrangement
-  reasoning: string
+  meetsTarget: boolean
 }
 
 export interface LayoutResult {
@@ -73,13 +74,8 @@ export interface LayoutResult {
   coverageRadiusMeters: number
 }
 
-export interface CalculationResults {
+export interface CalculationResults extends LayoutResult {
   recommendation: Recommendation
-  quantity: number
-  positions: LoudspeakerPosition[]
-  spacingX: number
-  spacingY: number
-  coverageRadiusMeters: number
   estimatedSplDb: number
   targetSplDb: number
   differenceDb: number
