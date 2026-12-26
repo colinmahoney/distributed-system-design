@@ -17,6 +17,9 @@ Ideas and open work for the JBL Distributed System Design tool. Tick items off o
 - [ ] **Get the open data questions answered** by engineering, including coverage angles. They are listed on each model as `toConfirm` in `products.json`.
 - [ ] **Compare a few rooms with a working copy of DSD 3.9.**
 - [ ] **Confirm the bass limits** for suggested speakers: 100 Hz for background music, 70 Hz for foreground, 60 Hz for high-energy.
+  - These are placeholders, not JBL figures. They decide which models are suggested, and live in `dsd-app/src/data/useCases.ts`.
+  - Close calls: the Control 414C/T Micro (69 Hz) qualifies for foreground music, the Control 426C/T (72 Hz) misses it, and the Control 416C/T (61 Hz) misses high-energy.
+  - Needs: an answer from engineering (question 10 in the team's DSD v3.9 known issues doc).
 - [ ] **Ask whether DSD's wall spacing was deliberate.** The new tool keeps it as the default.
 - [ ] **Have the calculations validated**, then remove the "not yet validated" notes.
 - [ ] **Confirm the speaker list** against an approved JBL catalog. Models, taps, category and availability were checked against jblpro.com on December 26, 2026.
