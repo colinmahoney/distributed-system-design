@@ -4,19 +4,22 @@ Ideas and open work for the JBL Distributed System Design tool. Tick items off o
 
 ## Speaker recommendations
 
-- [ ] **Favor certain models for each application.** Today the tool suggests the first listed model that reaches the target level.
+- [ ] **Favor certain models for each application.** Today the tool suggests the model that needs the fewest speakers, then the least power. That favors small, wide speakers such as the Control 414C/T Micro.
   - Needs: a list of preferred models for each application.
 - [ ] **Ask whether cost or quality matters more** in the guided route, and use the answer when choosing a model.
   - Needs: each preferred model marked as lower cost or higher quality.
-- [ ] **Replace the stand-in application filter** in the expert model list. It keeps models with a setting 0 to 8 dB above target, which shows almost every ceiling model for Foreground Music and only one for High-Energy Music (24 × 24 ft room, 9 ft ceiling).
+- [ ] **Replace the stand-in application filter** in the expert model list. It keeps models with a setting 0 to 8 dB above target, which is a rough guide only.
   - Could use the same preferred-model list.
 
 ## Acoustic data
 
-- [ ] **Use real sensitivity and coverage figures for each model.** Loudness is currently estimated from wattage, and coverage only from ceiling or pendant mounting, so different models at the same wattage and mounting give the same result.
-  - Needs: approved JBL specifications.
-- [ ] **Have the calculations validated**, then remove the "demonstration results only" notes.
-- [ ] **Confirm the speaker list** (models, taps and ceiling or pendant category) against an approved JBL catalog.
+- [x] **Use real sensitivity and coverage figures for each model.** Taken from DSD 3.9 and corrected against jblpro.com.
+- [ ] **Get the open data questions answered** by engineering, including coverage angles. They are listed on each model as `toConfirm` in `products.json`.
+- [ ] **Compare a few rooms with a working copy of DSD 3.9.**
+- [ ] **Confirm the bass limits** for suggested speakers: 100 Hz for background music, 70 Hz for foreground, 60 Hz for high-energy.
+- [ ] **Ask whether DSD's wall spacing was deliberate.** The new tool keeps it as the default.
+- [ ] **Have the calculations validated**, then remove the "not yet validated" notes.
+- [ ] **Confirm the speaker list** against an approved JBL catalog. Models, taps, category and availability were checked against jblpro.com on December 26, 2026.
 
 ## Expert route
 

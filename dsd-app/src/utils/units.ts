@@ -23,6 +23,23 @@ export function formatDistance(meters: number, units: UnitSystem): string {
   return units === 'imperial' ? formatMetersAsImperial(meters) : `${meters.toFixed(2)} m`
 }
 
+/** Describes the gap between speakers in each direction. */
+export function formatSpacing(across: number | null, along: number | null, units: UnitSystem): string {
+  const gaps = [across, along].filter((gap) => gap !== null).map((gap) => formatRounded(gap, units))
+  return gaps.length === 0 ? 'Centered in the room' : gaps.join(' × ')
+}
+
+/** Nearest inch or centimeter, for calculated positions. */
+export function formatRounded(meters: number, units: UnitSystem): string {
+  return formatDistance(units === 'imperial' ? Math.round(meters / METERS_PER_FOOT * 12) / 12 * METERS_PER_FOOT : meters, units)
+}
+
+export function describeWalls(wallDropDb: number | null): string {
+  if (wallDropDb === null) return 'Not estimated for a layout this large'
+  const rounded = Math.round(wallDropDb)
+  return rounded < 1 ? 'About the same as the middle' : `About ${rounded} dB quieter than the middle`
+}
+
 export function formatDifference(decibels: number): string {
   return `${decibels < 0 ? '−' : '+'}${Math.abs(decibels).toFixed(1)} dB`
 }

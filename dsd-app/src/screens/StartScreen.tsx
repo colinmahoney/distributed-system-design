@@ -15,13 +15,13 @@ export function StartScreen({ remember, onRememberChange, onChoose }: {
         <section className="start-guided">
           <h2>Help me choose</h2>
           <p className="lead">Describe the room and what you’ll play in it. We’ll suggest the speakers, how many you need and where they go, and explain why.</p>
-          <p>3 short questions. No audio knowledge needed.</p>
+          <p>4 short questions. No audio knowledge needed.</p>
           <button type="button" className="secondary-button" onClick={() => onChoose('guided')}>Describe my room</button>
         </section>
         <section className="start-expert">
           <h2>I know what I want</h2>
           <p className="lead">Go straight to every model and tap on one screen, with the estimated level for each in your room.</p>
-          <p>{getProducts().length} ceiling and pendant models. Pick the model and tap in one click.</p>
+          <p>{getProducts().filter((product) => product.status !== 'discontinued').length} current ceiling and pendant models, plus older ones. Pick the model and tap in one click.</p>
           <button type="button" className="primary-button" onClick={() => onChoose('expert')}>Open the workspace</button>
         </section>
       </div>

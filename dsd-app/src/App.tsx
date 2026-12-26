@@ -22,6 +22,7 @@ const createInitialConfig = () => applyRecommendation({
     widthMeters: 7.3152,
     ceilingHeightMeters: 2.7432,
     pendantHeightMeters: 2.7432,
+    listenerHeightMeters: 1.2192,
   },
   category: 'ceiling',
   useCaseId: 'background',
@@ -29,6 +30,8 @@ const createInitialConfig = () => applyRecommendation({
   productId: getProducts('ceiling')[0].id,
   connectionOption: '',
   arrangement: 'square',
+  customDensity: null,
+  peopleAlongWalls: false,
   showCoverage: true,
   manualModelOverride: false,
   manualConnectionOverride: false,
@@ -46,10 +49,10 @@ function App() {
   const [config, setConfig] = useState<DesignConfiguration>(createInitialConfig)
   const results = useMemo(() => calculateResults(config), [config])
 
-  /** For choices that leave the speaker alone: names, units, arrangement, or the speaker itself. */
+  /** For choices that leave the speaker alone: names, units, placement near the walls, or the speaker itself. */
   const update = (patch: Partial<DesignConfiguration>) => setConfig((current) => ({ ...current, ...patch }))
 
-  /** For room, use and mounting changes. The speaker follows the recommendation unless the user picked their own model. */
+  /** For room, use, mounting and layout changes. The speaker follows the recommendation unless the user picked their own model. */
   const updateRequirements = (patch: Partial<DesignConfiguration>) => setConfig((current) => {
     const next = { ...current, ...patch }
     return next.manualModelOverride && next.category === current.category ? next : applyRecommendation(next)

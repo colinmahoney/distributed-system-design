@@ -20,29 +20,31 @@ npm run build
 npm run lint
 ```
 
-## Demonstration status
+## Status
 
-- Speaker model names and connection options are transcribed from the rendered speaker list in `../mbox-example/jbl-dsd-v1.html`; this is not a validated or complete product database.
-- The source list has 49 ceiling/pendant models. Surface-mount models are excluded from this prototype; categories are inferred from model identifiers and should be confirmed against an approved JBL catalog.
-- Coverage, sensitivity, SPL, quantity, spacing, and compliance values are illustrative; acoustic specifications were not available in the source list.
-- Direct-impedance choices are shown as such and do not produce transformer-load calculations.
-- All acoustic, quantity, spacing, coverage, and compliance results are illustrative.
-- The calculation modules are isolated for replacement with validated engineering services.
+- Layout and level formulas come from JBL's Distributed System Design (DSD) 3.9. `src/services/dsd-reference.json` holds 48 reference results that the tests check against. They come from a port of the compiled program, not from running DSD itself, so compare a few rooms with a working copy.
+- Speaker data started from DSD 3.9 and was corrected against jblpro.com product pages on December 26, 2026. Open questions are listed on each model as `toConfirm`.
+- Results have not been validated by JBL engineering. The level at the walls is a simplified estimate that DSD does not have.
+- `coverageAngleDeg` is measured at listener height and is narrower than the angle on product pages. Never use the published angle for spacing.
+- Surface-mount models are left out.
+- Direct connections use the model's rated power for levels. Amplifier size for them is still to be confirmed.
 - PDF export uses jsPDF, an MIT-licensed library.
 - No backend, authentication, or database is required.
 
 ## Two routes, one design
 
-- **Guided** (`src/screens/GuidedScreen.tsx`): three plain-language questions, then a suggested system with each tap explained in everyday words.
-- **Expert** (`src/screens/ExpertScreen.tsx`): every model and tap in one grid, grouped by model number, with the level against target for each. Experts can also set their own target level.
+- **Guided** (`src/screens/GuidedScreen.tsx`): four plain-language questions, then a suggested system with each tap explained in everyday words.
+- **Expert** (`src/screens/ExpertScreen.tsx`): every model and tap in one grid, grouped by model number, with the level against target for each. Experts can also set their own target level, density and listener height.
 - Both routes edit the same design, held in `src/App.tsx`. The speaker follows the recommendation until the user picks a model in the expert route.
-- The expert list starts with models that suit the application: those with a connection from 0 to 8 dB above target (`src/services/modelGroups.ts`). That range is a placeholder until approved application guidance is available.
+- Placement near the walls: by default speakers keep DSD's exact spacing, which leaves any leftover distance at the walls. "People sit along the walls" spreads the same speakers outward, only where that helps.
+- The expert list starts with current models that suit the application: those with a connection from 0 to 8 dB above target (`src/services/modelGroups.ts`). That range is a placeholder until approved application guidance is available.
 - The remembered start route and favorite models are kept in the browser's local storage.
-- The recommendation is the first listed model with a tap that reaches the target, or the closest one if none does.
+- The recommendation is the model that reaches the target with the fewest speakers, then the least power. It leaves out discontinued and limited-availability models, voice-alarm versions, unconfirmed coverage angles, and models without enough bass for the use. The 8100, CSS and LCT ranges are suggested for paging only.
 
 ## Main integration points
 
-- `src/data/products.json`: models and connection options extracted from the example UI
-- `src/data/useCases.ts`: validated SPL targets
-- `src/services/calculations.ts`: recommendation, layout, and acoustic calculation interface
+- `src/data/products.json`: models, connections, coverage angles and sensitivity
+- `src/data/useCases.ts`: SPL target, density and bass limit for each application
+- `src/services/calculations.ts`: recommendation and results
+- `src/services/layout.ts`: DSD layout and level formulas, and the wall estimate
 - `src/services/pdf.ts`: one-page browser PDF report

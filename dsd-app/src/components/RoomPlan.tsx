@@ -1,6 +1,6 @@
 import { useId } from 'react'
 import type { CalculationResults, DesignConfiguration, LoudspeakerPosition } from '../types'
-import { formatDistance } from '../utils/units'
+import { formatDistance, formatRounded } from '../utils/units'
 
 function closestSpeakerPair(firstRow: LoudspeakerPosition[], secondRow: LoudspeakerPosition[]) {
   let closest: { from: LoudspeakerPosition; to: LoudspeakerPosition; distance: number } | undefined
@@ -71,7 +71,7 @@ export function RoomPlan({ config, results, showSpeakers, showCoverage, showMeas
 
   // In a crowded plan the labels would overlap, so only those that fit are drawn.
   const labelFor = (meters: number) => {
-    const text = formatDistance(meters, config.units)
+    const text = formatRounded(meters, config.units)
     return text.length * 7 <= meters * scale ? text : null
   }
 

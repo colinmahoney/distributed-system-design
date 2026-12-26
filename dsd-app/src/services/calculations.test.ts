@@ -1,110 +1,172 @@
 import { describe, expect, it } from 'vitest'
-import { applyRecommendation, calculateResults, generateLayout, getProduct, getProducts, getRecommendation, searchProducts } from './calculations'
-import type { DesignConfiguration } from '../types'
+import { useCases } from '../data/useCases'
+import { METERS_PER_FOOT } from '../utils/units'
+import { applyRecommendation, calculateResults, getProduct, getProducts, getRecommendation, getSuggestableProducts, searchProducts } from './calculations'
+import reference from './dsd-reference.json'
+import type { Density, DesignConfiguration } from '../types'
+
+const feet = (value: number) => value * METERS_PER_FOOT
+const room = (length: number, width: number, height: number) => ({
+  lengthMeters: feet(length), widthMeters: feet(width), ceilingHeightMeters: feet(height), pendantHeightMeters: feet(height), listenerHeightMeters: feet(4),
+})
 
 const config: DesignConfiguration = {
   project: { name: 'Test', date: '2026-01-01' },
   units: 'imperial',
-  room: { lengthMeters: 7.3152, widthMeters: 7.3152, ceilingHeightMeters: 2.7432, pendantHeightMeters: 2.7432 },
+  room: room(24, 24, 9),
   category: 'ceiling',
   useCaseId: 'background',
   customTargetDb: null,
-  productId: 'control-12c-t',
+  productId: 'control-416c-t',
   connectionOption: '15W tap',
   arrangement: 'square',
+  customDensity: null,
+  peopleAlongWalls: false,
   showCoverage: true,
   manualModelOverride: false,
   manualConnectionOverride: false,
 }
 
-describe('demonstration calculation engine', () => {
-  it('generates deterministic square layouts', () => {
-    const layout = generateLayout(7.3, 7.3, 'square', 16)
-    expect(layout.quantity).toBeGreaterThanOrEqual(16)
-    expect(layout.positions).toHaveLength(layout.quantity)
+describe('DSD 3.9 formulas', () => {
+  // The reference comes from a port of the compiled DSD 3.9 program, using this app's corrected speaker data.
+  it.each(reference)('matches $productId in a $lengthFeet x $widthFeet x $ceilingFeet ft room, $arrangement $density', (item) => {
+    const results = calculateResults({
+      ...config,
+      room: room(item.lengthFeet, item.widthFeet, item.ceilingFeet),
+      productId: item.productId,
+      connectionOption: item.connectionOption,
+      arrangement: item.arrangement as DesignConfiguration['arrangement'],
+      customDensity: item.density as Density,
+    })
+    expect(results.quantity).toBe(item.quantity)
+    expect(results.positions).toHaveLength(item.quantity)
+    expect(results.estimatedSplDb).toBeCloseTo(item.averageSplDb, 1)
+    expect(results.positions[0].x / METERS_PER_FOOT).toBeCloseTo(item.firstFromSideWallFeet, 2)
+    expect(results.positions[0].y / METERS_PER_FOOT).toBeCloseTo(item.firstFromEndWallFeet, 2)
+  })
+})
+
+describe('placement near the walls', () => {
+  it('keeps the same speakers and moves them outward', () => {
+    const standard = calculateResults(config)
+    const adjusted = calculateResults({ ...config, peopleAlongWalls: true })
+    expect(standard.wallOptionHelps).toBe(true)
+    expect(adjusted.quantity).toBe(standard.quantity)
+    expect(adjusted.positions[0].x).toBeLessThan(standard.positions[0].x)
+    expect(adjusted.wallDropDb!).toBeLessThan(standard.wallDropDb!)
   })
 
-  it('generates staggered hexagonal layouts', () => {
-    const layout = generateLayout(7.3, 7.3, 'hexagonal', 12)
-    const oddRow = layout.positions.filter((position) => position.row === 1)
-    expect(oddRow.length).toBeGreaterThan(0)
+  it('never makes the walls quieter', () => {
+    for (let length = 14; length <= 80; length += 6) {
+      for (const width of [12, 19, 27, 38]) {
+        const next = { ...config, room: room(length, width, 10) }
+        const standard = calculateResults(next).wallDropDb!
+        expect(calculateResults({ ...next, peopleAlongWalls: true }).wallDropDb!).toBeLessThanOrEqual(standard + 0.05)
+      }
+    }
+  })
+})
+
+describe('speaker data', () => {
+  it('keeps every speaker inside the room', () => {
+    for (const product of getProducts()) {
+      for (const arrangement of ['square', 'hexagonal'] as const) {
+        const { positions } = calculateResults({ ...config, room: room(33, 21, 11), arrangement, category: product.category, productId: product.id, connectionOption: product.options[0].label })
+        expect(positions.every(({ x, y }) => x > 0 && x < feet(21) && y > 0 && y < feet(33))).toBe(true)
+      }
+    }
   })
 
-  it('calculates transformer load', () => {
-    const results = calculateResults(config)
-    expect(results.transformerLoadWatts).toBe(results.quantity * 15)
+  it('has usable figures and unique ids for every model', () => {
+    const products = getProducts()
+    expect(new Set(products.map((product) => product.id)).size).toBe(products.length)
+    for (const product of products) {
+      expect(product.coverageAngleDeg).toBeGreaterThan(50)
+      expect(product.sensitivityDb).toBeGreaterThan(80)
+      expect(product.options.every((option) => option.calculationWatts > 0)).toBe(true)
+      expect(new Set(product.options.map((option) => option.label)).size).toBe(product.options.length)
+    }
   })
 
-  it('uses the source-listed models and their connection choices', () => {
-    expect(getProducts('ceiling').length).toBeGreaterThan(30)
-    expect(getProducts('pendant').length).toBeGreaterThan(0)
-    expect(getProduct('control-12c-t').options.map((option) => option.label)).toContain('8 ohms direct')
+  it('corrects the errors found in DSD 3.9', () => {
+    const watts = (id: string, label: string) => getProduct(id).options.find((option) => option.label === label)?.calculationWatts
+    expect(watts('css8004', '1.3W tap')).toBe(1.3)
+    expect(watts('control-226c-t', '68W tap')).toBe(68)
+    expect(getProduct('lct-81-c-t').sensitivityDb).toBe(96)
+    expect(getProduct('control-67hc').category).toBe('pendant')
   })
 
   it('searches model names case-insensitively and ignores surrounding whitespace', () => {
-    expect(searchProducts(getProducts('ceiling'), '  control 12c/t ').map((item) => item.model))
-      .toEqual(['Control 12C/T'])
+    expect(searchProducts(getProducts('ceiling'), '  control 12c/t ').map((item) => item.model)).toEqual(['Control 12C/T'])
   })
+})
 
-  it('does not treat direct impedance as a transformer load', () => {
-    const direct: DesignConfiguration = {
-      ...config,
-      productId: 'control-42c',
-      connectionOption: '16 ohms direct',
-    }
-    expect(calculateResults(direct).transformerLoadWatts).toBeNull()
-  })
-
-  it('preserves manual model and connection selections', () => {
-    const manual: DesignConfiguration = {
-      ...config,
-      productId: 'control-14c-t',
-      connectionOption: '25W tap',
-      manualModelOverride: true,
-      manualConnectionOverride: true,
-    }
-    const results = calculateResults(manual)
-    expect(getProduct(manual.productId).model).toBe('Control 14C/T')
-    expect(results.transformerLoadWatts).toBe(results.quantity * 25)
-  })
-
-  it('restores a valid recommended model and connection choice', () => {
-    const recommendation = getRecommendation(config)
-    const product = getProduct(recommendation.productId)
-    expect(product.category).toBe(config.category)
-    expect(product.options.some((option) => option.label === recommendation.connectionOption)).toBe(true)
-  })
-
-  it('puts more speakers along the longer side of the room', () => {
-    const columnsAndRows = (length: number, width: number) => {
-      const { positions } = generateLayout(length, width, 'square', 8)
-      return [Math.max(...positions.map((item) => item.column)) + 1, Math.max(...positions.map((item) => item.row)) + 1]
-    }
-    expect(columnsAndRows(12.192, 6.096)).toEqual([2, 4])
-    expect(columnsAndRows(6.096, 12.192)).toEqual([4, 2])
-  })
-
-  it.each(['background', 'speech', 'foreground', 'high-energy'])('recommends a tap that reaches the %s target', (useCaseId) => {
+describe('recommendations', () => {
+  it.each(useCases.map((item) => item.id))('recommends a tap that reaches the %s target', (useCaseId) => {
     const recommended = applyRecommendation({ ...config, useCaseId })
     expect(getRecommendation(recommended).meetsTarget).toBe(true)
     expect(calculateResults(recommended).meetsTarget).toBe(true)
   })
 
+  it('only suggests current models with confirmed angles and enough bass', () => {
+    for (const { id, bassLimitHz } of useCases) {
+      for (const category of ['ceiling', 'pendant'] as const) {
+        const products = getSuggestableProducts({ ...config, category, useCaseId: id })
+        expect(products.length).toBeGreaterThan(0)
+        expect(products.every((product) => product.status === 'current' && !product.lifeSafety && product.category === category)).toBe(true)
+        if (bassLimitHz !== null) expect(products.every((product) => product.lowestFrequencyHz! <= bassLimitHz)).toBe(true)
+      }
+    }
+  })
+
+  it('suggests the simpler ranges for paging only', () => {
+    const hasSimple = (useCaseId: string) => getSuggestableProducts({ ...config, useCaseId }).some((product) => !product.model.startsWith('Control'))
+    expect(hasSimple('paging')).toBe(true)
+    expect(hasSimple('background')).toBe(false)
+  })
+
+  it('needs no more speakers than any other suggestable model that reaches the target', () => {
+    const recommended = applyRecommendation({ ...config, useCaseId: 'foreground' })
+    const { quantity } = calculateResults(recommended)
+    for (const product of getSuggestableProducts(recommended)) {
+      for (const option of product.options.filter((item) => item.kind === 'transformer')) {
+        const other = calculateResults({ ...recommended, productId: product.id, connectionOption: option.label })
+        if (other.meetsTarget) expect(other.quantity).toBeGreaterThanOrEqual(quantity)
+      }
+    }
+  })
+
   it('uses a custom target in place of the use case target', () => {
-    const recommended = applyRecommendation({ ...config, customTargetDb: 88 })
-    const results = calculateResults(recommended)
+    const results = calculateResults(applyRecommendation({ ...config, customTargetDb: 88 }))
     expect(results.targetSplDb).toBe(88)
     expect(results.estimatedSplDb).toBeGreaterThanOrEqual(88)
   })
 
   it('says so when no listed model reaches the target', () => {
-    const recommended = applyRecommendation({ ...config, category: 'pendant', useCaseId: 'high-energy' })
+    const recommended = applyRecommendation({ ...config, category: 'pendant', customTargetDb: 115 })
     expect(getRecommendation(recommended).meetsTarget).toBe(false)
     expect(calculateResults(recommended).meetsTarget).toBe(false)
   })
+})
 
-  it('stays finite when a room dimension is zero', () => {
-    const results = calculateResults({ ...config, room: { ...config.room, widthMeters: 0 } })
-    expect(Number.isFinite(results.quantity)).toBe(true)
+describe('results', () => {
+  it('calculates transformer load and amplifier size', () => {
+    const results = calculateResults(config)
+    expect(results.transformerLoadWatts).toBe(results.quantity * 15)
+    expect(results.amplifierWatts).toBe(Math.ceil(results.quantity * 15 * 1.2))
+  })
+
+  it('does not treat direct impedance as a transformer load', () => {
+    const results = calculateResults({ ...config, productId: 'control-42c', connectionOption: '16 ohms direct' })
+    expect(results.transformerLoadWatts).toBeNull()
+    expect(results.amplifierWatts).toBeNull()
+  })
+
+  it('stays finite when a room dimension is zero or the ceiling is below the listeners', () => {
+    const flat = calculateResults({ ...config, room: { ...config.room, widthMeters: 0 } })
+    expect(Number.isFinite(flat.quantity)).toBe(true)
+    const low = calculateResults({ ...config, room: { ...config.room, ceilingHeightMeters: 1 } })
+    expect(low.heightTooLow).toBe(true)
+    expect(Number.isFinite(low.estimatedSplDb)).toBe(true)
   })
 })

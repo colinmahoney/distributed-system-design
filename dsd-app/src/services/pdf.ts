@@ -1,6 +1,8 @@
 import { jsPDF } from 'jspdf'
 import type { CalculationResults, DesignConfiguration, Loudspeaker, UseCase } from '../types'
-import { formatDistance } from '../utils/units'
+import { describeWalls, formatDistance, formatRounded, formatSpacing } from '../utils/units'
+import { getDensity } from './calculations'
+import { densityNames } from './layout'
 
 export function exportPdf(
   config: DesignConfiguration,
@@ -51,7 +53,9 @@ export function exportPdf(
   pdf.text(`Tap / impedance: ${config.connectionOption}${config.manualConnectionOverride ? ' (manual override)' : ''}`, margin, y)
   y += 16
   pdf.text(`Quantity: ${results.quantity}`, margin, y)
-  pdf.text(`Arrangement: ${config.arrangement}`, margin + 270, y)
+  pdf.text(`Layout: ${config.arrangement}, ${densityNames[getDensity(config)].toLowerCase().replace('×', 'x')}`, margin + 270, y)
+  y += 16
+  pdf.text(`Placement: ${config.peopleAlongWalls ? 'adjusted for people along the walls' : 'standard'}`, margin, y)
 
   // Top-down room visualization
   y += 28
@@ -82,25 +86,34 @@ export function exportPdf(
   pdf.setTextColor(31, 31, 31)
   pdf.setFontSize(10)
   pdf.setFont('helvetica', 'bold')
-  pdf.text('ACOUSTIC & INSTALLATION (ILLUSTRATIVE)', margin, y)
+  pdf.text('ACOUSTIC & INSTALLATION (NOT YET VALIDATED)', margin, y)
   y += 18
   pdf.setFont('helvetica', 'normal')
   pdf.text(`Target SPL: ${results.targetSplDb} dB`, margin, y)
   pdf.text(`Estimated SPL: ${results.estimatedSplDb} dB`, margin + 150, y)
   pdf.text(`Difference: ${results.differenceDb >= 0 ? '+' : ''}${results.differenceDb} dB`, margin + 300, y)
   y += 16
-  pdf.text(`Spacing: ${distance(results.spacingX)} x ${distance(results.spacingY)}`, margin, y)
-  pdf.text(`Coverage radius: ${distance(results.coverageRadiusMeters)}`, margin + 300, y)
+  pdf.text(`Spacing: ${formatSpacing(results.spacingX, results.spacingY, config.units).replace('×', 'x')}`, margin, y)
+  pdf.text(`Coverage radius: ${formatRounded(results.coverageRadiusMeters, config.units)}`, margin + 300, y)
+  y += 16
+  pdf.text(`First speakers from the walls: ${formatRounded(results.positions[0].x, config.units)} x ${formatRounded(results.positions[0].y, config.units)}`, margin, y)
+  y += 16
+  pdf.text(`At the walls (estimate): ${describeWalls(results.wallDropDb)}`, margin, y)
+  pdf.text(`Level variation: ${results.levelVariationDb.toFixed(1)} dB`, margin + 300, y)
   y += 16
   pdf.text(`Total transformer load: ${results.transformerLoadWatts === null
     ? 'Not applicable (direct input)'
     : `${results.quantity} x ${config.connectionOption} = ${results.transformerLoadWatts} W`}`, margin, y)
+  if (results.amplifierWatts !== null) {
+    y += 16
+    pdf.text(`Amplifier (load plus 20%): ${results.amplifierWatts} W`, margin, y)
+  }
 
   pdf.setFillColor(255, 245, 229)
   pdf.roundedRect(margin, 744, pageWidth - margin * 2, 42, 4, 4, 'F')
   pdf.setTextColor(145, 70, 0)
   pdf.setFontSize(8)
-  pdf.text('Demonstration results only. Acoustic calculations and loudspeaker specifications have not been validated.', margin + 10, 766)
+  pdf.text('Uses JBL DSD formulas and corrected speaker data. Not yet validated by JBL engineering. Levels at the walls are estimates.', margin + 10, 766)
 
   pdf.save(`${(config.project.name || 'DSD-Design').replace(/[^a-z0-9-_]+/gi, '-')}.pdf`)
 }
