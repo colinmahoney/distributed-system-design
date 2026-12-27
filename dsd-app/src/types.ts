@@ -98,13 +98,10 @@ export interface Recommendation {
 export interface LayoutResult {
   quantity: number
   positions: LoudspeakerPosition[]
-  /** Distance between speakers across the width and along the length. Null when there is only one in that direction. */
   /** Rows run along the longer side of the room. */
   rowsAlong: 'length' | 'width'
   /** True when every second row is offset by half a space. */
   staggered: boolean
-  spacingX: number | null
-  spacingY: number | null
   coverageRadiusMeters: number
   /** Expected variation from place to place, from the density setting. */
   levelVariationDb: number

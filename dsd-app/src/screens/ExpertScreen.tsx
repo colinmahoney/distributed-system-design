@@ -6,11 +6,12 @@ import type { ScreenProps } from '../components/screenProps'
 import { Segmented } from '../components/Segmented'
 import { useCases } from '../data/useCases'
 import { applyRecommendation, createQuantityEstimator, createSplEstimator, getConnectionOption, getDensity, getProduct, getProducts, searchProducts } from '../services/calculations'
-import { densityNames, measureRows } from '../services/layout'
+import { densityNames } from '../services/layout'
+import { describeRows } from '../services/measurements'
 import { groupModels, modelFamily, type ModelGroup, SUITED_RANGE_DB, suitsTarget } from '../services/modelGroups'
-import type { CalculationResults, Density, DesignConfiguration, Loudspeaker, LoudspeakerConnectionOption } from '../types'
+import type { Density, Loudspeaker, LoudspeakerConnectionOption } from '../types'
 import { readStored, writeStored } from '../utils/storage'
-import { describeWalls, formatDifference, formatDistance, formatRounded } from '../utils/units'
+import { describeWalls, formatDifference } from '../utils/units'
 
 const MIN_TARGET_DB = 50
 const MAX_TARGET_DB = 115
@@ -24,26 +25,6 @@ function readFavorites(): string[] {
   return Array.isArray(stored) ? stored.filter((item) => typeof item === 'string') : []
 }
 
-/** The same measurements as the plan, for rooms where the labels do not all fit. */
-function describeRows(results: CalculationResults, { room, units }: DesignConfiguration): [string, string][] {
-  const [first, second] = measureRows(results)
-  const side = results.rowsAlong === 'width' ? `Width (${formatDistance(room.widthMeters, units)})` : `Length (${formatDistance(room.lengthMeters, units)})`
-  const rows: [string, number | null][] = results.staggered && second ? [
-    ['Wall to row 1', first.toRow],
-    ['Row 1: wall to first speaker', first.wallToFirstSpeaker],
-    ['Row 1: speaker to speaker', first.betweenSpeakers],
-    ['Row 1 to row 2', second.toRow],
-    ['Row 2: wall to first speaker', second.wallToFirstSpeaker],
-    ['Row 2: speaker to speaker', second.betweenSpeakers],
-  ] : [
-    ['Wall to row 1', first.toRow],
-    ['Wall to first speaker', first.wallToFirstSpeaker],
-    ['Speaker to speaker', first.betweenSpeakers],
-    ['Row to row', second && second.toRow],
-  ]
-  return [['Rows run along', side], ...rows.flatMap(([label, meters]): [string, string][] => meters === null ? [] : [[label, formatRounded(meters, units)]])]
-}
-
 export function ExpertScreen(props: ScreenProps) {
   const { config, results, update, updateRequirements } = props
   const [search, setSearch] = useState('')
@@ -54,7 +35,6 @@ export function ExpertScreen(props: ScreenProps) {
   const { recommendation, targetSplDb } = results
   const product = getProduct(config.productId)
   const selectedOption = getConnectionOption(product, config.connectionOption)
-  const rowDetails = describeRows(results, config)
   const recommendedProduct = getProduct(recommendation.productId)
   const isModelOverride = config.productId !== recommendation.productId
   const isRecommended = !isModelOverride && config.connectionOption === recommendation.connectionOption
@@ -268,12 +248,7 @@ export function ExpertScreen(props: ScreenProps) {
           <RoomPlan config={config} results={results} showSpeakers showCoverage={config.showCoverage} showMeasurements />
           <dl className="details">
             <dt>Quantity</dt><dd>{results.quantity}</dd>
-            {results.quantity === 1 ? (
-              <>
-                <dt>Spacing</dt><dd>Centered in the room</dd>
-                <dt>Speaker from the walls</dt><dd>{formatRounded(results.positions[0].x, config.units)} × {formatRounded(results.positions[0].y, config.units)}</dd>
-              </>
-            ) : rowDetails.map(([label, value]) => <Fragment key={label}><dt>{label}</dt><dd>{value}</dd></Fragment>)}
+            {describeRows(results, config).map(([label, value]) => <Fragment key={label}><dt>{label}</dt><dd>{value}</dd></Fragment>)}
             <dt>At the walls</dt><dd>{describeWalls(results.wallDropDb)}</dd>
             <dt>Level variation</dt><dd>{results.levelVariationDb.toFixed(1)} dB</dd>
             <dt>Total transformer load</dt>

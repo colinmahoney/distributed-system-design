@@ -122,14 +122,11 @@ export function buildLayout(plan: LayoutPlan): LayoutResult {
       positions.push({ x: across.offset + column * across.step, y: along.offset + row * along.step, row, column })
     }
   }
-  const lineSpacing = (line: Line) => line.count === 1 ? null : line.step * (staggered ? 2 : 1)
   return {
     quantity: positions.length,
     positions,
     rowsAlong,
     staggered,
-    spacingX: lineSpacing(across),
-    spacingY: lineSpacing(along),
     coverageRadiusMeters: plan.coverageRadiusMeters,
     levelVariationDb: plan.levelVariationDb,
   }

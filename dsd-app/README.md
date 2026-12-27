@@ -48,4 +48,5 @@ npm run lint
 - `src/data/useCases.ts`: SPL target, density and bass limit for each application
 - `src/services/calculations.ts`: recommendation and results
 - `src/services/layout.ts`: DSD layout and level formulas, and the wall estimate
+- `src/services/measurements.ts`: installer measurements and label placement, shared by Expert, Guided and the PDF
 - `src/services/pdf.ts`: one-page browser PDF report

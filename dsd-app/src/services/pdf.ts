@@ -1,8 +1,9 @@
 import { jsPDF } from 'jspdf'
 import type { CalculationResults, DesignConfiguration, Loudspeaker, UseCase } from '../types'
-import { describeWalls, formatDistance, formatRounded, formatSpacing } from '../utils/units'
+import { describeWalls, formatDistance, formatRounded } from '../utils/units'
 import { getDensity } from './calculations'
 import { densityNames } from './layout'
+import { describeRows, placeMeasurements } from './measurements'
 
 export function exportPdf(
   config: DesignConfiguration,
@@ -57,49 +58,84 @@ export function exportPdf(
   y += 16
   pdf.text(`Placement: ${config.peopleAlongWalls ? 'adjusted for people along the walls' : 'standard'}`, margin, y)
 
-  // Top-down room visualization
-  y += 28
-  const diagramX = margin + 155
-  const diagramY = y
-  const diagramWidth = 260
-  const diagramHeight = 170
-  const scale = Math.min(diagramWidth / config.room.widthMeters, diagramHeight / config.room.lengthMeters)
-  const roomWidth = config.room.widthMeters * scale
-  const roomHeight = config.room.lengthMeters * scale
-  const offsetX = diagramX + (diagramWidth - roomWidth) / 2
-  const offsetY = diagramY + (diagramHeight - roomHeight) / 2
+  // Installation measurements, beside a plan that carries the same labels where they fit
+  y += 30
+  pdf.setFont('helvetica', 'bold')
+  pdf.setFontSize(10)
+  pdf.text('INSTALLATION MEASUREMENTS', margin, y)
+  pdf.setFontSize(9)
+  describeRows(results, config).forEach(([label, value], index) => {
+    const lineY = y + 20 + index * 17
+    pdf.setFont('helvetica', 'normal')
+    pdf.text(label, margin, lineY)
+    pdf.setFont('helvetica', 'bold')
+    pdf.text(value.replace('×', 'x'), margin + 190, lineY, { align: 'right' })
+  })
+
+  // The plan is laid out in the same units as the one on screen, then reduced to fit the page.
+  const reduction = 0.6
+  const planWidth = 500
+  const planHeight = 400
+  const scale = Math.min(planWidth / config.room.widthMeters, planHeight / config.room.lengthMeters)
+  const roomWidth = config.room.widthMeters * scale * reduction
+  const roomHeight = config.room.lengthMeters * scale * reduction
+  const roomX = pageWidth - margin - (planWidth * reduction + roomWidth) / 2
+  const roomY = y + 22
+  const pageX = (x: number) => roomX + x * reduction
+  const pageY = (planY: number) => roomY + planY * reduction
+  /** Centers text on a point. Turned text reads bottom to top. */
+  const centeredText = (text: string, x: number, textY: number, turned: boolean) => {
+    const half = pdf.getTextWidth(text) / 2
+    const drop = pdf.getFontSize() * 0.35
+    if (turned) pdf.text(text, x + drop, textY + half, { angle: 90 })
+    else pdf.text(text, x - half, textY + drop)
+  }
 
   pdf.setDrawColor(70, 70, 70)
   pdf.setLineWidth(1)
-  pdf.rect(offsetX, offsetY, roomWidth, roomHeight)
+  pdf.rect(roomX, roomY, roomWidth, roomHeight)
   pdf.setFillColor(255, 128, 0)
   for (const position of results.positions) {
-    pdf.setFillColor(255, 128, 0)
-    pdf.circle(offsetX + position.x * scale, offsetY + position.y * scale, 3.5, 'F')
+    pdf.circle(pageX(position.x * scale), pageY(position.y * scale), 3.5, 'F')
+  }
+  pdf.setDrawColor(85, 85, 85)
+  pdf.setLineWidth(0.5)
+  pdf.setFont('helvetica', 'normal')
+  pdf.setFontSize(8)
+  const { measurements, extension } = placeMeasurements(results, scale, config.units)
+  if (extension) {
+    pdf.setLineDashPattern([2, 2], 0)
+    pdf.line(pageX(extension.x1), pageY(extension.y1), pageX(extension.x2), pageY(extension.y2))
+    pdf.setLineDashPattern([], 0)
+  }
+  for (const { text, x1, y1, x2, y2, label } of measurements) {
+    const tickX = y1 === y2 ? 0 : 4
+    const tickY = y1 === y2 ? 4 : 0
+    pdf.line(pageX(x1), pageY(y1), pageX(x2), pageY(y2))
+    pdf.line(pageX(x1 - tickX), pageY(y1 - tickY), pageX(x1 + tickX), pageY(y1 + tickY))
+    pdf.line(pageX(x2 - tickX), pageY(y2 - tickY), pageX(x2 + tickX), pageY(y2 + tickY))
+    if (label) centeredText(text, pageX(label.x), pageY(label.y), label.turned)
   }
   pdf.setTextColor(90, 90, 90)
-  pdf.setFontSize(8)
-  pdf.text(distance(config.room.widthMeters), offsetX + roomWidth / 2, offsetY - 8, { align: 'center' })
-  pdf.text(distance(config.room.lengthMeters), offsetX - 8, offsetY + roomHeight / 2, { align: 'right' })
+  pdf.setFontSize(9)
+  centeredText(distance(config.room.widthMeters), roomX + roomWidth / 2, roomY - 18, false)
+  centeredText(distance(config.room.lengthMeters), roomX - 18, roomY + roomHeight / 2, true)
 
-  y = diagramY + diagramHeight + 24
+  y = roomY + planHeight * reduction + 28
   pdf.setTextColor(31, 31, 31)
   pdf.setFontSize(10)
   pdf.setFont('helvetica', 'bold')
-  pdf.text('ACOUSTIC & INSTALLATION (NOT YET VALIDATED)', margin, y)
+  pdf.text('ACOUSTIC RESULTS & POWER (NOT YET VALIDATED)', margin, y)
   y += 18
   pdf.setFont('helvetica', 'normal')
   pdf.text(`Target SPL: ${results.targetSplDb} dB`, margin, y)
   pdf.text(`Estimated SPL: ${results.estimatedSplDb} dB`, margin + 150, y)
   pdf.text(`Difference: ${results.differenceDb >= 0 ? '+' : ''}${results.differenceDb} dB`, margin + 300, y)
   y += 16
-  pdf.text(`Spacing: ${formatSpacing(results.spacingX, results.spacingY, config.units).replace('×', 'x')}`, margin, y)
+  pdf.text(`At the walls (estimate): ${describeWalls(results.wallDropDb)}`, margin, y)
   pdf.text(`Coverage radius: ${formatRounded(results.coverageRadiusMeters, config.units)}`, margin + 300, y)
   y += 16
-  pdf.text(`First speakers from the walls: ${formatRounded(results.positions[0].x, config.units)} x ${formatRounded(results.positions[0].y, config.units)}`, margin, y)
-  y += 16
-  pdf.text(`At the walls (estimate): ${describeWalls(results.wallDropDb)}`, margin, y)
-  pdf.text(`Level variation: ${results.levelVariationDb.toFixed(1)} dB`, margin + 300, y)
+  pdf.text(`Level variation: ${results.levelVariationDb.toFixed(1)} dB`, margin, y)
   y += 16
   pdf.text(`Total transformer load: ${results.transformerLoadWatts === null
     ? 'Not applicable (direct input)'

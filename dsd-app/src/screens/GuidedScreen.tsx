@@ -1,10 +1,12 @@
+import { Fragment } from 'react'
 import { HeightField, RoomFields } from '../components/RoomFields'
 import { RoomPlan } from '../components/RoomPlan'
 import type { ScreenProps } from '../components/screenProps'
 import { useCases } from '../data/useCases'
 import { applyRecommendation, createSplEstimator, getConnectionOption, getProduct } from '../services/calculations'
+import { describeRows } from '../services/measurements'
 import type { LoudspeakerCategory, LoudspeakerConnectionOption, UseCase } from '../types'
-import { describeWalls, formatDistance, formatRounded, formatSpacing } from '../utils/units'
+import { describeWalls, formatDistance } from '../utils/units'
 
 const steps = ['Room size', 'Ceiling', 'What you’ll hear', 'Seating', 'Your system']
 const ceilings: { category: LoudspeakerCategory; name: string; detail: string }[] = [
@@ -90,9 +92,11 @@ function SystemStep({ config, results, update }: Omit<ScreenProps, 'updateRequir
       {taps.length > 0 && option.kind === 'direct' && <p className="note">This design uses the {option.label} connection, so none of these settings is in use.</p>}
       <p>
         <strong>For your installer:</strong> {results.quantity} × {product.model}, {option.kind === 'transformer' ? `set to the ${option.label}` : option.label}
-        {results.transformerLoadWatts !== null && `, ${results.transformerLoadWatts} W total. Allow a ${results.amplifierWatts} W amplifier`}.{' '}
-        {results.quantity === 1 ? 'Center it in the room.' : `Spacing: ${formatSpacing(results.spacingX, results.spacingY, config.units)}. First speakers ${formatRounded(results.positions[0].x, config.units)} and ${formatRounded(results.positions[0].y, config.units)} from the walls.`}
+        {results.transformerLoadWatts !== null && `, ${results.transformerLoadWatts} W total. Allow a ${results.amplifierWatts} W amplifier`}.
       </p>
+      <dl className="details">
+        {describeRows(results, config).map(([label, value]) => <Fragment key={label}><dt>{label}</dt><dd>{value}</dd></Fragment>)}
+      </dl>
     </>
   )
 }
@@ -178,7 +182,7 @@ export function GuidedScreen({ step, onStepChange, ...props }: ScreenProps & { s
         </section>
         <section className="guided-plan">
           <h2>Your room from above</h2>
-          <RoomPlan config={config} results={results} showSpeakers={step > 0} showCoverage showMeasurements={false} />
+          <RoomPlan config={config} results={results} showSpeakers={step > 0} showCoverage showMeasurements={step === lastStep} />
           {step === 0
             ? <p>Next, tell us about the ceiling and we’ll place the speakers.</p>
             : <p><strong>{results.quantity} {results.quantity === 1 ? 'speaker' : 'speakers'}</strong> for this room. Each circle shows the main area one speaker covers.</p>}

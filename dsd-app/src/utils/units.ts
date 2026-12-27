@@ -23,12 +23,6 @@ export function formatDistance(meters: number, units: UnitSystem): string {
   return units === 'imperial' ? formatMetersAsImperial(meters) : `${meters.toFixed(2)} m`
 }
 
-/** Describes the gap between speakers in each direction. */
-export function formatSpacing(across: number | null, along: number | null, units: UnitSystem): string {
-  const gaps = [across, along].filter((gap) => gap !== null).map((gap) => formatRounded(gap, units))
-  return gaps.length === 0 ? 'Centered in the room' : gaps.join(' × ')
-}
-
 /** Nearest inch or centimeter, for calculated positions. */
 export function formatRounded(meters: number, units: UnitSystem): string {
   return formatDistance(units === 'imperial' ? Math.round(meters / METERS_PER_FOOT * 12) / 12 * METERS_PER_FOOT : meters, units)
