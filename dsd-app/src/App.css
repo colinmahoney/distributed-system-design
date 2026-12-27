@@ -28,6 +28,23 @@
 .segmented.on-dark button { color: #fff; }
 .segmented.on-dark button[aria-pressed="true"] { color: #202020; }
 .check-row { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+/* Full-height up and down arrows in place of the browser's small ones. The top half steps up and the bottom half steps down. */
+.field input[type="number"]::-webkit-inner-spin-button {
+  appearance: none;
+  align-self: stretch;
+  width: 22px;
+  height: 42px;
+  margin: 0 -10px 0 0;
+  border-left: 1px solid #c4c4c4;
+  border-radius: 0 3px 3px 0;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 21 42'%3E%3Cpath d='M10.5 5 17 16H4ZM10.5 37 17 26H4Z' fill='%23202020'/%3E%3Cpath d='M0 21h21' stroke='%23c4c4c4'/%3E%3C/svg%3E") center / 100% 100% no-repeat,
+    #ececec;
+  opacity: 0;
+  cursor: pointer;
+}
+.field input[type="number"]:hover::-webkit-inner-spin-button,
+.field input[type="number"]:focus::-webkit-inner-spin-button { opacity: 1; }
 .check-row input { flex: none; width: 20px; height: 20px; accent-color: #202020; }
 .note { padding: 12px 16px; border-radius: 4px; background: #fff0e3; }
 .note p + p { margin-top: 6px; }
@@ -81,6 +98,8 @@
 .expert-screen { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .spec-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 20px; padding: 12px 24px; border-bottom: 1px solid #d0d0d0; background: #fff; }
 .spec-bar .dimension-inputs input { width: 62px; }
+/* A box on its own holds decimals, such as 45.42 m. */
+.spec-bar .dimension-inputs input:only-of-type { width: 82px; }
 .target-field { width: 200px; }
 .expert-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(400px, 1fr); }
 .model-panel { min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 16px 24px; background: #fff; }
