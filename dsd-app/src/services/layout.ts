@@ -2,7 +2,8 @@ import type { Arrangement, Density, LayoutResult, Loudspeaker, LoudspeakerPositi
 
 /*
  * Layout rules from JBL's Distributed System Design (DSD) 3.9.
- * By default this places speakers exactly as DSD does: at the density's exact spacing, with any leftover distance at the walls.
+ * By default this places speakers as DSD does: at the density's exact spacing, with any leftover distance at the walls.
+ * One difference: staggered rows follow the longer wall. DSD always runs them along the length, so swapping length and width changed the design.
  */
 
 interface DensityRule {
@@ -78,7 +79,8 @@ export interface LayoutPlan {
   addedDb: number
   coverageRadiusMeters: number
   levelVariationDb: number
-  staggered: boolean
+  /** The side that staggered rows run along. Null for a square grid. */
+  rowsAlong: 'length' | 'width' | null
   across: Line
   along: Line
 }
@@ -91,8 +93,12 @@ export function planLayout(speaker: Pick<Loudspeaker, 'coverageAngleDeg'>, reque
   const spacing = rule.spacing * coverageRadiusMeters
   // DSD lays out very small hexagonal designs as a square grid.
   const staggered = arrangement === 'hexagonal' && 2 / Math.sqrt(3) * lengthMeters * widthMeters / spacing ** 2 > 4.5
-  const across = fitLine(widthMeters, staggered ? spacing * Math.sqrt(3) / 2 : spacing, peopleAlongWalls)
-  const along = fitLine(lengthMeters, staggered ? spacing / 2 : spacing, peopleAlongWalls)
+  const rowsAlong = !staggered ? null : widthMeters > lengthMeters ? 'width' : 'length'
+  // Neighboring rows are offset by half a space, so places along a row are half a space apart and every other one is filled.
+  const stepFor = (side: 'length' | 'width') =>
+    rowsAlong === null ? spacing : rowsAlong === side ? spacing / 2 : spacing * Math.sqrt(3) / 2
+  const across = fitLine(widthMeters, stepFor('width'), peopleAlongWalls)
+  const along = fitLine(lengthMeters, stepFor('length'), peopleAlongWalls)
   const places = across.count * along.count
   return {
     // A staggered layout fills every other place, starting in the corner.
@@ -100,14 +106,15 @@ export function planLayout(speaker: Pick<Loudspeaker, 'coverageAngleDeg'>, reque
     addedDb: places === 1 ? 0 : rule.addedDb,
     coverageRadiusMeters,
     levelVariationDb: rule.variationDb,
-    staggered,
+    rowsAlong,
     across,
     along,
   }
 }
 
 export function buildLayout(plan: LayoutPlan): LayoutResult {
-  const { across, along, staggered } = plan
+  const { across, along, rowsAlong } = plan
+  const staggered = rowsAlong !== null
   const positions: LoudspeakerPosition[] = []
   for (let row = 0; row < along.count; row++) {
     for (let column = 0; column < across.count; column++) {
@@ -119,6 +126,7 @@ export function buildLayout(plan: LayoutPlan): LayoutResult {
   return {
     quantity: positions.length,
     positions,
+    rowsAlong,
     spacingX: lineSpacing(across),
     spacingY: lineSpacing(along),
     coverageRadiusMeters: plan.coverageRadiusMeters,
@@ -136,18 +144,22 @@ export interface RowMeasurements {
 
 /**
  * What an installer needs to set out staggered rows, all at right angles to the walls.
- * The first two rows repeat down the room. Returns null when the rows line up.
+ * The first two rows repeat across the room. Returns null when there are no staggered rows to describe.
  */
-export function measureStaggeredRows(positions: LoudspeakerPosition[]): [RowMeasurements, RowMeasurements] | null {
-  const first = positions.filter((position) => position.row === 0)
-  const second = positions.filter((position) => position.row === 1)
-  if (first.length === 0 || second.length === 0 || first[0].column === second[0].column) return null
-  const measure = (row: LoudspeakerPosition[], from: number): RowMeasurements => ({
-    toRow: row[0].y - from,
-    wallToFirstSpeaker: row[0].x,
-    betweenSpeakers: row.length > 1 ? row[1].x - row[0].x : null,
+export function measureStaggeredRows({ positions, rowsAlong }: Pick<LayoutResult, 'positions' | 'rowsAlong'>): [RowMeasurements, RowMeasurements] | null {
+  if (rowsAlong === null) return null
+  const places = positions.map(({ x, y, row, column }) => rowsAlong === 'width'
+    ? { line: row, along: x, across: y }
+    : { line: column, along: y, across: x })
+  const first = places.filter((place) => place.line === 0)
+  const second = places.filter((place) => place.line === 1)
+  if (first.length === 0 || second.length === 0) return null
+  const measure = (row: typeof places, from: number): RowMeasurements => ({
+    toRow: row[0].across - from,
+    wallToFirstSpeaker: row[0].along,
+    betweenSpeakers: row.length > 1 ? row[1].along - row[0].along : null,
   })
-  return [measure(first, 0), measure(second, first[0].y)]
+  return [measure(first, 0), measure(second, first[0].across)]
 }
 
 /** Average continuous level for music and speech, as DSD reports it. */

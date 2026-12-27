@@ -99,6 +99,8 @@ export interface LayoutResult {
   quantity: number
   positions: LoudspeakerPosition[]
   /** Distance between speakers across the width and along the length. Null when there is only one in that direction. */
+  /** The side that staggered rows run along. Null when speakers sit on a square grid. */
+  rowsAlong: 'length' | 'width' | null
   spacingX: number | null
   spacingY: number | null
   coverageRadiusMeters: number

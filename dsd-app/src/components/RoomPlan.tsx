@@ -3,50 +3,79 @@ import { measureStaggeredRows, type RowMeasurements } from '../services/layout'
 import type { CalculationResults, DesignConfiguration, UnitSystem } from '../types'
 import { formatDistance, formatRounded } from '../utils/units'
 
+interface Label {
+  x: number
+  y: number
+  /** Reads bottom to top, beside a vertical line. */
+  turned: boolean
+}
+
 interface Measurement {
   text: string
   x1: number
   y1: number
   x2: number
   y2: number
-  textX: number
-  textY: number
-  anchor: 'start' | 'middle'
-  fits: boolean
+  label: Label | null
 }
 
-/** Places the staggered-row measurements. Row 1 labels sit above their line and row 2 labels below, to keep the rows apart. */
-function placeMeasurements([first, second]: [RowMeasurements, RowMeasurements], scale: number, units: UnitSystem): Measurement[] {
-  const y1 = first.toRow * scale
-  const y2 = y1 + second.toRow * scale
-  const across = (start: number, meters: number, y: number, textOffset: number): Measurement => {
+const LABEL_HEIGHT = 13
+const labelLength = (text: string) => text.length * 5.3
+
+function overlaps(a: Label & { text: string }, b: Label & { text: string }) {
+  const size = ({ text, turned }: Label & { text: string }) =>
+    turned ? { width: LABEL_HEIGHT, height: labelLength(text) } : { width: labelLength(text), height: LABEL_HEIGHT }
+  return Math.abs(a.x - b.x) < (size(a).width + size(b).width) / 2 + 2
+    && Math.abs(a.y - b.y) < (size(a).height + size(b).height) / 2 + 1
+}
+
+/**
+ * Places the measurements for staggered rows. Everything is worked out along and across the rows, then turned to match the room.
+ * Each label takes the first spot where it fits and touches no other label. Labels without one are left to the list below the plan.
+ */
+function placeMeasurements([first, second]: [RowMeasurements, RowMeasurements], rowsAlong: 'length' | 'width', scale: number, units: UnitSystem): Measurement[] {
+  const horizontalRows = rowsAlong === 'width'
+  const point = (along: number, across: number) => horizontalRows ? { x: along, y: across } : { x: across, y: along }
+  const placed: (Label & { text: string })[] = []
+
+  const add = (meters: number, start: { along: number; across: number }, direction: 'along' | 'across', sides: number[], outside: boolean): Measurement => {
     const text = formatRounded(meters, units)
-    const end = start + meters
-    return {
-      text, x1: start * scale, y1: y, x2: end * scale, y2: y,
-      textX: (start + end) / 2 * scale, textY: y + textOffset, anchor: 'middle', fits: text.length * 5.4 <= meters * scale,
-    }
+    const length = meters * scale
+    const end = { ...start, [direction]: start[direction] + length }
+    const from = point(start.along, start.across)
+    const to = point(end.along, end.across)
+    const turned = (direction === 'along') !== horizontalRows
+    const middle = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 }
+    const spots: Label[] = length < labelLength(text) ? [] : sides
+      .map((side) => ({ x: middle.x + (turned ? side * 14 : 0), y: middle.y + (turned ? 0 : side * 14), turned }))
+      .filter(({ x, y }) => x > LABEL_HEIGHT / 2 && y > LABEL_HEIGHT / 2)
+    // A short distance from the wall is labeled just outside the room, where its line meets the wall.
+    if (outside) spots.push(turned ? { x: from.x, y: -10, turned: false } : { x: -10, y: from.y, turned: true })
+    const label = spots.find((spot) => !placed.some((other) => overlaps({ ...spot, text }, other))) ?? null
+    if (label) placed.push({ ...label, text })
+    return { text, x1: from.x, y1: from.y, x2: to.x, y2: to.y, label }
   }
-  const row = ({ wallToFirstSpeaker, betweenSpeakers }: RowMeasurements, y: number, textOffset: number) => [
-    across(0, wallToFirstSpeaker, y, textOffset),
-    ...(betweenSpeakers === null ? [] : [across(wallToFirstSpeaker, betweenSpeakers, y, textOffset)]),
-  ]
-  const x1 = first.wallToFirstSpeaker * scale
-  const x2 = second.wallToFirstSpeaker * scale
-  // Close to the wall, labels move just outside the room.
-  const outside = y1 < 45
+
+  const across1 = first.toRow * scale
+  const across2 = across1 + second.toRow * scale
+  const along1 = first.wallToFirstSpeaker * scale
+  const along2 = second.wallToFirstSpeaker * scale
   return [
-    ...row(first, y1, y1 < 20 ? -y1 - 7 : -6),
-    ...row(second, y2, 15),
-    {
-      text: formatRounded(first.toRow, units), x1, y1: 0, x2: x1, y2: y1,
-      textX: outside ? x1 : x1 + 7, textY: outside ? -7 : y1 / 2 + 4, anchor: outside ? 'middle' : 'start', fits: y1 >= 20,
-    },
-    {
-      text: formatRounded(second.toRow, units), x1: x2, y1, x2, y2,
-      textX: x2 + 7, textY: (y1 + y2) / 2 + 4, anchor: 'start', fits: y2 - y1 >= 20,
-    },
+    ...(first.betweenSpeakers === null ? [] : [add(first.betweenSpeakers, { along: along1, across: across1 }, 'along', [-1], false)]),
+    add(second.toRow, { along: along2, across: across1 }, 'across', [-1, 1], false),
+    add(first.toRow, { along: along1, across: 0 }, 'across', [-1, 1], true),
+    add(first.wallToFirstSpeaker, { along: 0, across: across1 }, 'along', [-1, 1], true),
+    add(second.wallToFirstSpeaker, { along: 0, across: across2 }, 'along', [1, -1], false),
+    ...(second.betweenSpeakers === null ? [] : [add(second.betweenSpeakers, { along: along2, across: across2 }, 'along', [1], false)]),
   ]
+}
+
+/** Carries a one-speaker first row on to the point where the distance to row 2 is measured. */
+function rowExtension([first, second]: [RowMeasurements, RowMeasurements], rowsAlong: 'length' | 'width', scale: number) {
+  const across = first.toRow * scale
+  const from = first.wallToFirstSpeaker * scale
+  const to = second.wallToFirstSpeaker * scale
+  return rowsAlong === 'width' ? { x1: from, y1: across, x2: to, y2: across } : { x1: across, y1: from, x2: across, y2: to }
 }
 
 export function RoomPlan({ config, results, showSpeakers, showCoverage, showMeasurements }: {
@@ -71,7 +100,7 @@ export function RoomPlan({ config, results, showSpeakers, showCoverage, showMeas
   const speakerRows = Array.from(new Set(results.positions.map((position) => position.row)))
     .sort((a, b) => a - b)
     .map((row) => results.positions.filter((position) => position.row === row))
-  const staggeredRows = measureStaggeredRows(results.positions)
+  const staggeredRows = measureStaggeredRows(results)
   const horizontalSegments = firstRow.length > 0
     ? [
         { start: 0, end: firstRow[0].x, distance: firstRow[0].x, kind: 'W', anchor: firstRow[0] },
@@ -139,13 +168,12 @@ export function RoomPlan({ config, results, showSpeakers, showCoverage, showMeas
           <circle cx={roomX + position.x * scale} cy={roomY + position.y * scale} r="2.5" fill="#242424" />
         </g>
       ))}
-      {showSpeakers && showMeasurements && staggeredRows && (
+      {showSpeakers && showMeasurements && staggeredRows && results.rowsAlong && (
         <g className="layout-measurements" aria-label="Wall offsets, row distance and speaker spacing" transform={`translate(${roomX} ${roomY})`}>
-          {speakerRows[0].length === 1 && (
-            <line x1={speakerRows[0][0].x * scale} y1={speakerRows[0][0].y * scale}
-              x2={speakerRows[1][0].x * scale} y2={speakerRows[0][0].y * scale} strokeDasharray="4 4" />
+          {staggeredRows[0].betweenSpeakers === null && (
+            <line {...rowExtension(staggeredRows, results.rowsAlong, scale)} strokeDasharray="4 4" />
           )}
-          {placeMeasurements(staggeredRows, scale, config.units).map(({ text, x1, y1, x2, y2, textX, textY, anchor, fits }, index) => {
+          {placeMeasurements(staggeredRows, results.rowsAlong, scale, config.units).map(({ text, x1, y1, x2, y2, label }, index) => {
             const tickX = y1 === y2 ? 0 : 4
             const tickY = y1 === y2 ? 4 : 0
             return (
@@ -153,7 +181,10 @@ export function RoomPlan({ config, results, showSpeakers, showCoverage, showMeas
                 <line x1={x1} y1={y1} x2={x2} y2={y2} />
                 <line x1={x1 - tickX} y1={y1 - tickY} x2={x1 + tickX} y2={y1 + tickY} />
                 <line x1={x2 - tickX} y1={y2 - tickY} x2={x2 + tickX} y2={y2 + tickY} />
-                {fits && <text x={textX} y={textY} textAnchor={anchor} paintOrder="stroke">{text}</text>}
+                {label && (
+                  <text x={label.x} y={label.y} textAnchor="middle" dominantBaseline="central" paintOrder="stroke"
+                    transform={label.turned ? `rotate(-90 ${label.x} ${label.y})` : undefined}>{text}</text>
+                )}
               </g>
             )
           })}

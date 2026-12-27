@@ -10,7 +10,7 @@ import { densityNames, measureStaggeredRows } from '../services/layout'
 import { groupModels, modelFamily, type ModelGroup, SUITED_RANGE_DB, suitsTarget } from '../services/modelGroups'
 import type { Density, Loudspeaker, LoudspeakerConnectionOption } from '../types'
 import { readStored, writeStored } from '../utils/storage'
-import { describeWalls, formatDifference, formatRounded, formatSpacing } from '../utils/units'
+import { describeWalls, formatDifference, formatDistance, formatRounded, formatSpacing } from '../utils/units'
 
 const MIN_TARGET_DB = 50
 const MAX_TARGET_DB = 115
@@ -34,7 +34,7 @@ export function ExpertScreen(props: ScreenProps) {
   const { recommendation, targetSplDb } = results
   const product = getProduct(config.productId)
   const selectedOption = getConnectionOption(product, config.connectionOption)
-  const staggeredRows = measureStaggeredRows(results.positions)
+  const staggeredRows = measureStaggeredRows(results)
   const recommendedProduct = getProduct(recommendation.productId)
   const isModelOverride = config.productId !== recommendation.productId
   const isRecommended = !isModelOverride && config.connectionOption === recommendation.connectionOption
@@ -248,6 +248,9 @@ export function ExpertScreen(props: ScreenProps) {
           <RoomPlan config={config} results={results} showSpeakers showCoverage={config.showCoverage} showMeasurements />
           <dl className="details">
             <dt>Quantity</dt><dd>{results.quantity}</dd>
+            {staggeredRows && (
+              <><dt>Rows run along</dt><dd>{results.rowsAlong === 'width' ? `Width (${formatDistance(config.room.widthMeters, config.units)})` : `Length (${formatDistance(config.room.lengthMeters, config.units)})`}</dd></>
+            )}
             {staggeredRows ? staggeredRows.map((row, index) => (
               <Fragment key={index}>
                 <dt>{index === 0 ? 'Wall to row 1' : 'Row 1 to row 2'}</dt><dd>{formatRounded(row.toRow, config.units)}</dd>
