@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { useCases } from '../data/useCases'
 import { METERS_PER_FOOT } from '../utils/units'
-import { applyRecommendation, calculateResults, getProduct, getProducts, getRecommendation, getSuggestableProducts, searchProducts } from './calculations'
+import { applyRecommendation, calculateResults, getProduct, getProducts, getRecommendation, getSuggestableProducts, getSuitedProducts, searchProducts } from './calculations'
 import reference from './dsd-reference.json'
 import type { Density, DesignConfiguration } from '../types'
 
@@ -117,6 +117,20 @@ describe('recommendations', () => {
         if (bassLimitHz !== null) expect(products.every((product) => product.lowestFrequencyHz! <= bassLimitHz)).toBe(true)
       }
     }
+  })
+
+  it.each(useCases.map((item) => item.id))('lists the recommended model among those that suit %s', (useCaseId) => {
+    for (const [length, width, height] of [[24, 24, 9], [49, 35, 9], [60, 40, 14]]) {
+      const recommended = applyRecommendation({ ...config, useCaseId, room: room(length, width, height) })
+      const suited = getSuitedProducts(recommended).map((product) => product.id)
+      expect(suited.includes(recommended.productId)).toBe(getRecommendation(recommended).meetsTarget)
+    }
+  })
+
+  it('drops models that cannot reach the target, but not those that exceed it', () => {
+    const quiet = { ...config, useCaseId: 'background', customTargetDb: 50 }
+    expect(getSuitedProducts(quiet)).toEqual(getSuggestableProducts(quiet))
+    expect(getSuitedProducts({ ...quiet, customTargetDb: 115 })).toEqual([])
   })
 
   it('suggests the simpler ranges for paging only', () => {

@@ -1,23 +1,8 @@
 import type { Loudspeaker } from '../types'
-import type { SplEstimator } from './calculations'
-
-/** A model suits a target when one of its connections lands from 0 to this many dB above it. */
-export const SUITED_RANGE_DB = 8
 
 export interface ModelGroup {
   label: string
   models: Loudspeaker[]
-}
-
-export function suitsTarget(
-  model: Loudspeaker,
-  targetSplDb: number,
-  estimateSpl: SplEstimator,
-): boolean {
-  return model.options.some((option) => {
-    const spl = estimateSpl(model, option)
-    return spl >= targetSplDb && spl <= targetSplDb + SUITED_RANGE_DB
-  })
 }
 
 const modelNumber = (model: Loudspeaker) => Number(model.model.match(/\d+/)?.[0] ?? 0)

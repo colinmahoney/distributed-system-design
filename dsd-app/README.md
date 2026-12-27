@@ -38,7 +38,7 @@ npm run lint
 - **Expert** (`src/screens/ExpertScreen.tsx`): every model and tap in one grid, grouped by model number, with the level against target for each. Experts can also set their own target level, density and listener height.
 - Both routes edit the same design, held in `src/App.tsx`. The speaker follows the recommendation until the user picks a model in the expert route.
 - Placement near the walls: by default speakers keep DSD's exact spacing, which leaves any leftover distance at the walls. "People sit along the walls" spreads the same speakers outward, only where that helps.
-- The expert list starts with current models that suit the application: those with a connection from 0 to 8 dB above target (`src/services/modelGroups.ts`). That range is a placeholder until approved application guidance is available.
+- The expert list starts with models that suit the application (`getSuitedProducts` in `src/services/calculations.ts`): those the tool may recommend that also reach the target on any connection. There is no upper limit, since a system can be turned down.
 - The remembered start route and favorite models are kept in the browser's local storage.
 - The recommendation is the model that reaches the target with the fewest speakers, then the least power. It leaves out discontinued and limited-availability models, voice-alarm versions, unconfirmed coverage angles, and models without enough bass for the use. The 8100, CSS and LCT ranges are suggested for paging only.
 

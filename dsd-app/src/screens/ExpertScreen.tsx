@@ -5,10 +5,10 @@ import { RoomPlan } from '../components/RoomPlan'
 import type { ScreenProps } from '../components/screenProps'
 import { Segmented } from '../components/Segmented'
 import { useCases } from '../data/useCases'
-import { applyRecommendation, createQuantityEstimator, createSplEstimator, getConnectionOption, getDensity, getProduct, getProducts, searchProducts } from '../services/calculations'
+import { applyRecommendation, createQuantityEstimator, createSplEstimator, getConnectionOption, getDensity, getProduct, getProducts, getSuitedProducts, searchProducts } from '../services/calculations'
 import { densityNames } from '../services/layout'
 import { describeRows } from '../services/measurements'
-import { groupModels, modelFamily, type ModelGroup, SUITED_RANGE_DB, suitsTarget } from '../services/modelGroups'
+import { groupModels, modelFamily, type ModelGroup } from '../services/modelGroups'
 import type { Density, Loudspeaker, LoudspeakerConnectionOption } from '../types'
 import { readStored, writeStored } from '../utils/storage'
 import { describeWalls, formatDifference } from '../utils/units'
@@ -43,10 +43,9 @@ export function ExpertScreen(props: ScreenProps) {
   const estimateQuantity = createQuantityEstimator(config)
   const differenceFor = (item: Loudspeaker, option: LoudspeakerConnectionOption) => Number((estimateSpl(item, option) - targetSplDb).toFixed(1))
   const useCase = useCases.find((item) => item.id === config.useCaseId) ?? useCases[0]
-  const targetName = config.customTargetDb === null ? useCase.name : `${targetSplDb} dB`
 
   const allModels = getProducts(config.category)
-  const suitedModels = allModels.filter((item) => item.status === 'current' && suitsTarget(item, targetSplDb, estimateSpl))
+  const suitedModels = getSuitedProducts(config)
   const isSearching = search.trim() !== ''
   // A search covers every model. The current, recommended and favorite models always stay in the list.
   const models = isSearching
@@ -182,14 +181,14 @@ export function ExpertScreen(props: ScreenProps) {
               <input type="search" placeholder="Type a model name" value={search} onChange={(event) => setSearch(event.target.value)} />
             </label>
             <Segmented label="Models to show" value={showAll ? 'all' : 'suited'} onChange={(value) => setShowAll(value === 'all')}
-              options={[{ value: 'suited', label: `Suits ${targetName} (${suitedModels.length})` }, { value: 'all', label: `All (${allModels.length})` }]} />
+              options={[{ value: 'suited', label: `Suits ${useCase.name} (${suitedModels.length})` }, { value: 'all', label: `All (${allModels.length})` }]} />
           </div>
           <p className="muted">
             {isSearching
               ? `Searching all ${allModels.length} ${config.category} models: ${models.length} found.`
               : showAll
                 ? 'Each button is a tap or direct connection, with its level against target. Orange meets it.'
-                : `Current models with a tap or direct connection from 0 to ${SUITED_RANGE_DB} dB above target, plus your current, recommended and favorite models. Orange buttons meet the target.`}
+                : 'Current models that suit this application and can reach the target, plus your current, recommended and favorite models. Orange buttons meet the target.'}
           </p>
           <div className="model-table" tabIndex={0} role="region" aria-label="Model list">
             {models.length > 0

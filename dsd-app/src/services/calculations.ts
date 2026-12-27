@@ -95,6 +95,13 @@ export function getSuggestableProducts(config: DesignConfiguration): Loudspeaker
     && (useCase.bassLimitHz === null || (product.lowestFrequencyHz !== null && product.lowestFrequencyHz <= useCase.bassLimitHz)))
 }
 
+/** Suggestable models with a tap or direct connection that reaches the target. Extra output is fine, since the system can be turned down. */
+export function getSuitedProducts(config: DesignConfiguration): Loudspeaker[] {
+  const target = getTargetSpl(config)
+  const estimateSpl = createSplEstimator(config)
+  return getSuggestableProducts(config).filter((product) => product.options.some((option) => estimateSpl(product, option) >= target))
+}
+
 /**
  * Recommends the model that reaches the target with the fewest speakers, then the least power.
  * If none reaches it, recommends the loudest.

@@ -8,8 +8,8 @@ Ideas and open work for the JBL Distributed System Design tool. Tick items off o
   - Needs: a list of preferred models for each application.
 - [ ] **Ask whether cost or quality matters more** in the guided route, and use the answer when choosing a model.
   - Needs: each preferred model marked as lower cost or higher quality.
-- [ ] **Replace the stand-in application filter** in the expert model list. It keeps models with a setting 0 to 8 dB above target, which is a rough guide only.
-  - Could use the same preferred-model list.
+- [x] **Replace the stand-in application filter** in the expert model list. It now uses the same checks as the recommendation, with no upper limit on level.
+  - Could be narrowed further with the preferred-model list.
 
 ## Acoustic data
 
