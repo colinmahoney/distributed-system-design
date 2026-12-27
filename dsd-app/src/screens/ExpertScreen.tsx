@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { NumberInput } from '../components/NumberInput'
 import { HeightField, ListenerField, RoomFields } from '../components/RoomFields'
 import { RoomPlan } from '../components/RoomPlan'
@@ -6,7 +6,7 @@ import type { ScreenProps } from '../components/screenProps'
 import { Segmented } from '../components/Segmented'
 import { useCases } from '../data/useCases'
 import { applyRecommendation, createQuantityEstimator, createSplEstimator, getConnectionOption, getDensity, getProduct, getProducts, searchProducts } from '../services/calculations'
-import { densityNames } from '../services/layout'
+import { densityNames, measureStaggeredRows } from '../services/layout'
 import { groupModels, modelFamily, type ModelGroup, SUITED_RANGE_DB, suitsTarget } from '../services/modelGroups'
 import type { Density, Loudspeaker, LoudspeakerConnectionOption } from '../types'
 import { readStored, writeStored } from '../utils/storage'
@@ -34,6 +34,7 @@ export function ExpertScreen(props: ScreenProps) {
   const { recommendation, targetSplDb } = results
   const product = getProduct(config.productId)
   const selectedOption = getConnectionOption(product, config.connectionOption)
+  const staggeredRows = measureStaggeredRows(results.positions)
   const recommendedProduct = getProduct(recommendation.productId)
   const isModelOverride = config.productId !== recommendation.productId
   const isRecommended = !isModelOverride && config.connectionOption === recommendation.connectionOption
@@ -247,8 +248,20 @@ export function ExpertScreen(props: ScreenProps) {
           <RoomPlan config={config} results={results} showSpeakers showCoverage={config.showCoverage} showMeasurements />
           <dl className="details">
             <dt>Quantity</dt><dd>{results.quantity}</dd>
-            <dt>Spacing</dt><dd>{formatSpacing(results.spacingX, results.spacingY, config.units)}</dd>
-            <dt>First speakers from the walls</dt><dd>{formatRounded(results.positions[0].x, config.units)} × {formatRounded(results.positions[0].y, config.units)}</dd>
+            {staggeredRows ? staggeredRows.map((row, index) => (
+              <Fragment key={index}>
+                <dt>{index === 0 ? 'Wall to row 1' : 'Row 1 to row 2'}</dt><dd>{formatRounded(row.toRow, config.units)}</dd>
+                <dt>Row {index + 1}: wall to first speaker</dt><dd>{formatRounded(row.wallToFirstSpeaker, config.units)}</dd>
+                {row.betweenSpeakers !== null && (
+                  <><dt>Row {index + 1}: speaker to speaker</dt><dd>{formatRounded(row.betweenSpeakers, config.units)}</dd></>
+                )}
+              </Fragment>
+            )) : (
+              <>
+                <dt>Spacing</dt><dd>{formatSpacing(results.spacingX, results.spacingY, config.units)}</dd>
+                <dt>First speakers from the walls</dt><dd>{formatRounded(results.positions[0].x, config.units)} × {formatRounded(results.positions[0].y, config.units)}</dd>
+              </>
+            )}
             <dt>At the walls</dt><dd>{describeWalls(results.wallDropDb)}</dd>
             <dt>Level variation</dt><dd>{results.levelVariationDb.toFixed(1)} dB</dd>
             <dt>Total transformer load</dt>

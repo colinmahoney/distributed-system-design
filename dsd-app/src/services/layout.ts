@@ -126,6 +126,30 @@ export function buildLayout(plan: LayoutPlan): LayoutResult {
   }
 }
 
+export interface RowMeasurements {
+  /** From the wall to row 1, or from row 1 to row 2. */
+  toRow: number
+  wallToFirstSpeaker: number
+  /** Null when the row has a single speaker. */
+  betweenSpeakers: number | null
+}
+
+/**
+ * What an installer needs to set out staggered rows, all at right angles to the walls.
+ * The first two rows repeat down the room. Returns null when the rows line up.
+ */
+export function measureStaggeredRows(positions: LoudspeakerPosition[]): [RowMeasurements, RowMeasurements] | null {
+  const first = positions.filter((position) => position.row === 0)
+  const second = positions.filter((position) => position.row === 1)
+  if (first.length === 0 || second.length === 0 || first[0].column === second[0].column) return null
+  const measure = (row: LoudspeakerPosition[], from: number): RowMeasurements => ({
+    toRow: row[0].y - from,
+    wallToFirstSpeaker: row[0].x,
+    betweenSpeakers: row.length > 1 ? row[1].x - row[0].x : null,
+  })
+  return [measure(first, 0), measure(second, first[0].y)]
+}
+
 /** Average continuous level for music and speech, as DSD reports it. */
 export function averageLevel(sensitivityDb: number, watts: number, dropMeters: number, addedDb: number): number {
   return sensitivityDb + 10 * Math.log10(watts) - 20 * Math.log10(dropMeters) + addedDb - 4

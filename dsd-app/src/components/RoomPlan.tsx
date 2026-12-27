@@ -1,16 +1,52 @@
 import { useId } from 'react'
-import type { CalculationResults, DesignConfiguration, LoudspeakerPosition } from '../types'
+import { measureStaggeredRows, type RowMeasurements } from '../services/layout'
+import type { CalculationResults, DesignConfiguration, UnitSystem } from '../types'
 import { formatDistance, formatRounded } from '../utils/units'
 
-function closestSpeakerPair(firstRow: LoudspeakerPosition[], secondRow: LoudspeakerPosition[]) {
-  let closest: { from: LoudspeakerPosition; to: LoudspeakerPosition; distance: number } | undefined
-  for (const from of firstRow) {
-    for (const to of secondRow) {
-      const distance = Math.hypot(to.x - from.x, to.y - from.y)
-      if (!closest || distance < closest.distance) closest = { from, to, distance }
+interface Measurement {
+  text: string
+  x1: number
+  y1: number
+  x2: number
+  y2: number
+  textX: number
+  textY: number
+  anchor: 'start' | 'middle'
+  fits: boolean
+}
+
+/** Places the staggered-row measurements. Row 1 labels sit above their line and row 2 labels below, to keep the rows apart. */
+function placeMeasurements([first, second]: [RowMeasurements, RowMeasurements], scale: number, units: UnitSystem): Measurement[] {
+  const y1 = first.toRow * scale
+  const y2 = y1 + second.toRow * scale
+  const across = (start: number, meters: number, y: number, textOffset: number): Measurement => {
+    const text = formatRounded(meters, units)
+    const end = start + meters
+    return {
+      text, x1: start * scale, y1: y, x2: end * scale, y2: y,
+      textX: (start + end) / 2 * scale, textY: y + textOffset, anchor: 'middle', fits: text.length * 5.4 <= meters * scale,
     }
   }
-  return closest
+  const row = ({ wallToFirstSpeaker, betweenSpeakers }: RowMeasurements, y: number, textOffset: number) => [
+    across(0, wallToFirstSpeaker, y, textOffset),
+    ...(betweenSpeakers === null ? [] : [across(wallToFirstSpeaker, betweenSpeakers, y, textOffset)]),
+  ]
+  const x1 = first.wallToFirstSpeaker * scale
+  const x2 = second.wallToFirstSpeaker * scale
+  // Close to the wall, labels move just outside the room.
+  const outside = y1 < 45
+  return [
+    ...row(first, y1, y1 < 20 ? -y1 - 7 : -6),
+    ...row(second, y2, 15),
+    {
+      text: formatRounded(first.toRow, units), x1, y1: 0, x2: x1, y2: y1,
+      textX: outside ? x1 : x1 + 7, textY: outside ? -7 : y1 / 2 + 4, anchor: outside ? 'middle' : 'start', fits: y1 >= 20,
+    },
+    {
+      text: formatRounded(second.toRow, units), x1: x2, y1, x2, y2,
+      textX: x2 + 7, textY: (y1 + y2) / 2 + 4, anchor: 'start', fits: y2 - y1 >= 20,
+    },
+  ]
 }
 
 export function RoomPlan({ config, results, showSpeakers, showCoverage, showMeasurements }: {
@@ -35,6 +71,7 @@ export function RoomPlan({ config, results, showSpeakers, showCoverage, showMeas
   const speakerRows = Array.from(new Set(results.positions.map((position) => position.row)))
     .sort((a, b) => a - b)
     .map((row) => results.positions.filter((position) => position.row === row))
+  const staggeredRows = measureStaggeredRows(results.positions)
   const horizontalSegments = firstRow.length > 0
     ? [
         { start: 0, end: firstRow[0].x, distance: firstRow[0].x, kind: 'W', anchor: firstRow[0] },
@@ -56,9 +93,10 @@ export function RoomPlan({ config, results, showSpeakers, showCoverage, showMeas
   const verticalSegments = speakerRows.length > 0
     ? [
         { start: 0, end: speakerRows[0][0].y, distance: speakerRows[0][0].y, kind: 'W', anchor: speakerRows[0][0] },
-        ...speakerRows.slice(1).map((row, index) => closestSpeakerPair(speakerRows[index], row))
-          .filter((pair): pair is NonNullable<typeof pair> => pair !== undefined)
-          .map((pair) => ({ ...pair, kind: 'S' })),
+        ...speakerRows.slice(1).map(([to], index) => {
+          const from = speakerRows[index][0]
+          return { from, to, distance: to.y - from.y, kind: 'S' }
+        }),
         {
           start: speakerRows[speakerRows.length - 1][0].y,
           end: config.room.lengthMeters,
@@ -101,7 +139,27 @@ export function RoomPlan({ config, results, showSpeakers, showCoverage, showMeas
           <circle cx={roomX + position.x * scale} cy={roomY + position.y * scale} r="2.5" fill="#242424" />
         </g>
       ))}
-      {showSpeakers && showMeasurements && <g className="layout-measurements" aria-label="Wall offsets and speaker spacing">
+      {showSpeakers && showMeasurements && staggeredRows && (
+        <g className="layout-measurements" aria-label="Wall offsets, row distance and speaker spacing" transform={`translate(${roomX} ${roomY})`}>
+          {speakerRows[0].length === 1 && (
+            <line x1={speakerRows[0][0].x * scale} y1={speakerRows[0][0].y * scale}
+              x2={speakerRows[1][0].x * scale} y2={speakerRows[0][0].y * scale} strokeDasharray="4 4" />
+          )}
+          {placeMeasurements(staggeredRows, scale, config.units).map(({ text, x1, y1, x2, y2, textX, textY, anchor, fits }, index) => {
+            const tickX = y1 === y2 ? 0 : 4
+            const tickY = y1 === y2 ? 4 : 0
+            return (
+              <g key={index}>
+                <line x1={x1} y1={y1} x2={x2} y2={y2} />
+                <line x1={x1 - tickX} y1={y1 - tickY} x2={x1 + tickX} y2={y1 + tickY} />
+                <line x1={x2 - tickX} y1={y2 - tickY} x2={x2 + tickX} y2={y2 + tickY} />
+                {fits && <text x={textX} y={textY} textAnchor={anchor} paintOrder="stroke">{text}</text>}
+              </g>
+            )
+          })}
+        </g>
+      )}
+      {showSpeakers && showMeasurements && !staggeredRows && <g className="layout-measurements" aria-label="Wall offsets and speaker spacing">
         {horizontalSegments.map((segment, index) => {
           const isSpacing = segment.kind === 'S'
           const y = 'anchor' in segment
