@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildLayout, measureStaggeredRows, planLayout, type LayoutRequest } from './layout'
+import { buildLayout, measureRows, planLayout, type LayoutRequest } from './layout'
 
 const request: LayoutRequest = {
   lengthMeters: 12, widthMeters: 18, dropMeters: 1.5, arrangement: 'hexagonal', density: 'minimum', peopleAlongWalls: false,
@@ -7,12 +7,12 @@ const request: LayoutRequest = {
 const layoutFor = (patch: Partial<LayoutRequest> = {}) =>
   buildLayout(planLayout({ coverageAngleDeg: 90 }, { ...request, ...patch }))
 
-describe('staggered row measurements', () => {
+describe('row measurements', () => {
   it.each([['width', {}], ['length', { lengthMeters: 18, widthMeters: 12 }]] as const)('locates every speaker in the first two rows along the %s', (side, patch) => {
     const layout = layoutFor(patch)
     expect(layout.rowsAlong).toBe(side)
-    const rows = measureStaggeredRows(layout)!
-    const rowAcross = [rows[0].toRow, rows[0].toRow + rows[1].toRow]
+    const rows = measureRows(layout)
+    const rowAcross = [rows[0].toRow, rows[0].toRow + rows[1]!.toRow]
     for (const row of [0, 1]) {
       const speakers = layout.positions
         .filter((position) => (side === 'width' ? position.row : position.column) === row)
@@ -20,23 +20,33 @@ describe('staggered row measurements', () => {
       expect(speakers.length).toBeGreaterThan(1)
       speakers.forEach((speaker, index) => {
         expect(speaker.across).toBeCloseTo(rowAcross[row])
-        expect(speaker.along).toBeCloseTo(rows[row].wallToFirstSpeaker + index * rows[row].betweenSpeakers!)
+        expect(speaker.along).toBeCloseTo(rows[row]!.wallToFirstSpeaker + index * rows[row]!.betweenSpeakers!)
       })
     }
   })
 
   it('leaves out speaker spacing for a row with one speaker', () => {
-    const rows = measureStaggeredRows({
+    const rows = measureRows({
       rowsAlong: 'width',
       positions: [{ x: 1, y: 1, row: 0, column: 0 }, { x: 5, y: 1, row: 0, column: 2 }, { x: 3, y: 2, row: 1, column: 1 }],
-    })!
+    })
     expect(rows[0].betweenSpeakers).toBe(4)
     expect(rows[1]).toEqual({ toRow: 1, wallToFirstSpeaker: 3, betweenSpeakers: null })
   })
 
-  it('does not apply when rows line up', () => {
-    expect(measureStaggeredRows(layoutFor({ arrangement: 'square' }))).toBeNull()
-    expect(measureStaggeredRows(layoutFor({ lengthMeters: 4, widthMeters: 4 }))).toBeNull()
+  it('gives every square row the same measurements', () => {
+    const [first, second] = measureRows(layoutFor({ arrangement: 'square' }))
+    expect(second!.wallToFirstSpeaker).toBeCloseTo(first.wallToFirstSpeaker)
+    expect(second!.betweenSpeakers!).toBeCloseTo(first.betweenSpeakers!)
+    expect(second!.toRow).toBeCloseTo(first.betweenSpeakers!)
+  })
+
+  it('handles a single row and a single speaker', () => {
+    const [row, noRow] = measureRows(layoutFor({ arrangement: 'square', lengthMeters: 3 }))
+    expect(row.toRow).toBeCloseTo(1.5)
+    expect(row.betweenSpeakers).not.toBeNull()
+    expect(noRow).toBeNull()
+    expect(measureRows(layoutFor({ arrangement: 'square', lengthMeters: 3, widthMeters: 2 }))).toEqual([{ toRow: 1, wallToFirstSpeaker: 1.5, betweenSpeakers: null }, null])
   })
 })
 
