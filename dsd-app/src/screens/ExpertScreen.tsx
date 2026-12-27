@@ -256,7 +256,7 @@ export function ExpertScreen(props: ScreenProps) {
               : `${results.quantity} × ${selectedOption.watts} W = ${results.transformerLoadWatts} W`}</dd>
             <dt>Amplifier (load plus 20%)</dt><dd>{results.amplifierWatts === null ? 'To be confirmed' : `${results.amplifierWatts} W`}</dd>
           </dl>
-          <p className="muted small">Uses JBL’s DSD formulas and corrected speaker data. Not yet validated by JBL engineering. Levels at the walls are estimates.</p>
+          <p className="muted small">Uses JBL’s DSD 3.9 formulas and corrected speaker data. Not yet validated by JBL engineering. Levels at the walls are estimates.</p>
         </section>
       </div>
     </main>

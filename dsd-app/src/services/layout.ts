@@ -2,8 +2,8 @@ import type { Arrangement, Density, LayoutResult, Loudspeaker, LoudspeakerPositi
 
 /*
  * Layout rules from JBL's Distributed System Design (DSD) 3.9.
- * By default this places speakers as DSD does: at the density's exact spacing, with any leftover distance at the walls.
- * One difference: staggered rows follow the longer wall. DSD always runs them along the length, so swapping length and width changed the design.
+ * By default this places speakers as DSD 3.9 does: at the density's exact spacing, with any leftover distance at the walls.
+ * One difference: staggered rows follow the longer wall. DSD 3.9 always runs them along the length, so swapping length and width changed the design.
  */
 
 interface DensityRule {
@@ -57,7 +57,7 @@ interface Line {
 }
 
 /**
- * Fits speakers along one room dimension. DSD adds a line only when more than 0.6 of a space is left over.
+ * Fits speakers along one room dimension. DSD 3.9 adds a line only when more than 0.6 of a space is left over.
  * With people along the walls, the same speakers spread out, but only where that brings them nearer the walls.
  */
 function fitLine(size: number, step: number, peopleAlongWalls: boolean): Line {
@@ -91,7 +91,7 @@ export function planLayout(speaker: Pick<Loudspeaker, 'coverageAngleDeg'>, reque
   const rule = densityRules[arrangement][request.density]
   const coverageRadiusMeters = dropMeters * Math.tan(speaker.coverageAngleDeg * Math.PI / 360)
   const spacing = rule.spacing * coverageRadiusMeters
-  // DSD lays out very small hexagonal designs as a square grid.
+  // DSD 3.9 lays out very small hexagonal designs as a square grid.
   const staggered = arrangement === 'hexagonal' && 2 / Math.sqrt(3) * lengthMeters * widthMeters / spacing ** 2 > 4.5
   const rowsAlong = widthMeters > lengthMeters ? 'width' : 'length'
   // Neighboring staggered rows are offset by half a space, so places along a row are half a space apart and every other one is filled.
@@ -158,7 +158,7 @@ export function measureRows({ positions, rowsAlong }: Pick<LayoutResult, 'positi
   return [measure(first, 0), second.length === 0 ? null : measure(second, first[0].across)]
 }
 
-/** Average continuous level for music and speech, as DSD reports it. */
+/** Average continuous level for music and speech, as DSD 3.9 reports it. */
 export function averageLevel(sensitivityDb: number, watts: number, dropMeters: number, addedDb: number): number {
   return sensitivityDb + 10 * Math.log10(watts) - 20 * Math.log10(dropMeters) + addedDb - 4
 }
@@ -169,7 +169,7 @@ const MAX_SPEAKERS_FOR_ESTIMATE = 1500
 
 /**
  * Estimates how much quieter the outer 3 ft is than the middle of the room, in dB.
- * This is not part of DSD. It is a simplified model with partial wall reflections, meant for comparing layouts.
+ * This is not part of DSD 3.9. It is a simplified model with partial wall reflections, meant for comparing layouts.
  */
 export function estimateWallDrop(coverageAngleDeg: number, request: LayoutRequest, positions: LoudspeakerPosition[]): number | null {
   if (positions.length > MAX_SPEAKERS_FOR_ESTIMATE) return null

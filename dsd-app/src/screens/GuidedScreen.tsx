@@ -188,7 +188,7 @@ export function GuidedScreen({ step, onStepChange, ...props }: ScreenProps & { s
             : <p><strong>{results.quantity} {results.quantity === 1 ? 'speaker' : 'speakers'}</strong> for this room. Each circle shows the main area one speaker covers.</p>}
           {step > 0 && results.heightTooLow && <p className="note" role="alert">The speakers need to be at least 2 ft above the listeners. Check the height.</p>}
           {step >= 3 && <p><strong>At the walls:</strong> {describeWalls(results.wallDropDb)}.{config.peopleAlongWalls && !results.wallOptionHelps && ' The standard layout already suits people along the walls.'}</p>}
-          {step > 0 && <p className="muted small">Uses JBL’s DSD formulas and corrected speaker data. Not yet validated by JBL engineering. Levels at the walls are estimates.</p>}
+          {step > 0 && <p className="muted small">Uses JBL’s DSD 3.9 formulas and corrected speaker data. Not yet validated by JBL engineering. Levels at the walls are estimates.</p>}
         </section>
       </div>
     </main>

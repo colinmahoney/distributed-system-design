@@ -205,7 +205,7 @@
     "lowestFrequencyHz": 47,
     "lifeSafety": false,
     "toConfirm": [
-      "Low-impedance power: DSD uses 150 W; the published 100-hour rating is 100 W"
+      "Low-impedance power: DSD 3.9 uses 150 W; the published 100-hour rating is 100 W"
     ],
     "options": [
       {
@@ -256,7 +256,7 @@
     "lowestFrequencyHz": 43,
     "lifeSafety": false,
     "toConfirm": [
-      "Low-impedance power: DSD uses 150 W; the published 100-hour rating is 100 W"
+      "Low-impedance power: DSD 3.9 uses 150 W; the published 100-hour rating is 100 W"
     ],
     "options": [
       {
@@ -405,7 +405,7 @@
     "lowestFrequencyHz": null,
     "lifeSafety": false,
     "toConfirm": [
-      "Top tap: product page says 9 W, DSD says 8 W. Left at 8 W"
+      "Top tap: product page says 9 W, DSD 3.9 says 8 W. Left at 8 W"
     ],
     "options": [
       {
@@ -596,7 +596,7 @@
     "lowestFrequencyHz": 34,
     "lifeSafety": false,
     "toConfirm": [
-      "Low-impedance power: DSD uses 150 W; the published 100-hour rating is 200 W"
+      "Low-impedance power: DSD 3.9 uses 150 W; the published 100-hour rating is 200 W"
     ],
     "options": [
       {
@@ -1797,7 +1797,7 @@
     "lowestFrequencyHz": 65,
     "lifeSafety": false,
     "toConfirm": [
-      "Low-impedance power: DSD uses 50 W; the published 100-hour rating is 40 W"
+      "Low-impedance power: DSD 3.9 uses 50 W; the published 100-hour rating is 40 W"
     ],
     "options": [
       {
@@ -2254,7 +2254,7 @@
     "lowestFrequencyHz": 100,
     "lifeSafety": false,
     "toConfirm": [
-      "Listening-plane angle: DSD uses the CSS8018 figure (89.4), but published coverage differs (100 vs 110)"
+      "Listening-plane angle: DSD 3.9 uses the CSS8018 figure (89.4), but published coverage differs (100 vs 110)"
     ],
     "options": [
       {

@@ -23,7 +23,7 @@ export interface Loudspeaker {
   model: string
   category: LoudspeakerCategory
   status: ProductStatus
-  /** DSD's -6 dB angle at listener height. It is narrower than the angle on product pages, which must not be used for spacing. */
+  /** DSD 3.9's -6 dB angle at listener height. It is narrower than the angle on product pages, which must not be used for spacing. */
   coverageAngleDeg: number
   /** 1 W at 1 m. */
   sensitivityDb: number

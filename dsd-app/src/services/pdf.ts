@@ -149,7 +149,7 @@ export function exportPdf(
   pdf.roundedRect(margin, 744, pageWidth - margin * 2, 42, 4, 4, 'F')
   pdf.setTextColor(145, 70, 0)
   pdf.setFontSize(8)
-  pdf.text('Uses JBL DSD formulas and corrected speaker data. Not yet validated by JBL engineering. Levels at the walls are estimates.', margin + 10, 766)
+  pdf.text('Uses JBL DSD 3.9 formulas and corrected speaker data. Not yet validated by JBL engineering. Levels at the walls are estimates.', margin + 10, 766)
 
   pdf.save(`${(config.project.name || 'DSD-Design').replace(/[^a-z0-9-_]+/gi, '-')}.pdf`)
 }
