@@ -78,8 +78,9 @@ describe('results from running DSD 3.9.0', () => {
     if (rows.length > 1) expect(Math.abs(rows[1] - rows[0] - item.report.rowSpacingFeet)).toBeLessThan(0.06)
     if (columns.length > 1) expect(Math.abs(columns[1] - columns[0] - item.report.columnSpacingFeet)).toBeLessThan(0.06)
     expect(results.levelVariationDb).toBe(item.report.levelVariationDb)
-    // This app rounds the amplifier up to a whole watt.
-    expect(results.amplifierWatts).toBe(Math.ceil(item.report.amplifierWatts))
+    // This app rounds the amplifier up to a whole watt, and does not size one for direct connections.
+    const isDirect = item.connectionOption.includes('direct')
+    expect(results.amplifierWatts).toBe(isDirect ? null : Math.ceil(item.report.amplifierWatts))
   })
 })
 
