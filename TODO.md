@@ -31,6 +31,11 @@ Items are grouped by what they are waiting on, with the most important first. Si
 - [ ] **Get the open data questions answered.** Ten models have them, listed as `toConfirm` in `dsd-app/src/data/products.json`.
   - Ask about coverage angles first. They keep five models out of suggestions: Control 412C/T, LCT 81 C/T, Control 412C/T-VA, Control 414C/T-VA and Control 416C/T-VA.
 - [ ] **Ask whether DSD 3.9's wall spacing was deliberate.** The new tool keeps it as the default.
+- [ ] **Ask why hexagonal layouts are rated less even than square ones.** At edge to edge and wider spacings, DSD 3.9 gives hexagonal layouts more level variation: 5.4 dB against 4.35 dB at edge to edge.
+  - At the same spacing, a hexagonal layout leaves smaller gaps, so it should be more even. A simple model of direct sound from 90° speakers gives about 2.6 dB for hexagonal and 3.6 dB for square.
+  - The new tool uses DSD 3.9's figures. They are listed in [the comparison](./DSD-3.9-COMPARISON.md).
+- [ ] **Ask what "average level" means at wide spacings.** From edge to edge outward, DSD 3.9's figure looks closer to the level directly under a speaker than the average across the room.
+  - The same simple model suggests it could be 1 to 2 dB optimistic at edge to edge, which the tool uses for paging, and more at wider spacings.
 - [ ] **Have the calculations validated**, then remove the "not yet validated" notes.
 - [ ] **Validate the wall-level estimate separately.** DSD 3.9 has no equivalent, so comparing rooms with it cannot check this.
 
