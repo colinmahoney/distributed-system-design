@@ -68,6 +68,18 @@ describe('results from running DSD 3.9.0', () => {
     const watts = getProduct(item.productId).options.find(({ label }) => label === item.connectionOption)!.calculationWatts
     const dataDifferenceDb = (item.dsdData?.sensitivityDb ?? sensitivityDb) - sensitivityDb + 10 * Math.log10((item.dsdData?.watts ?? watts) / watts)
     expect(Math.abs(results.estimatedSplDb + dataDifferenceDb - item.averageSplDb)).toBeLessThan(0.1)
+
+    // Taken from the saved reports, which cover some of the tests.
+    if (!item.report) return
+    const places = (values: number[]) => [...new Set(values.map((value) => (value / METERS_PER_FOOT).toFixed(4)))].map(Number).sort((a, b) => a - b)
+    const rows = places(results.positions.map(({ x }) => x))
+    const columns = places(results.positions.map(({ y }) => y))
+    expect([rows.length, columns.length]).toEqual([item.report.rows, item.report.columns])
+    if (rows.length > 1) expect(Math.abs(rows[1] - rows[0] - item.report.rowSpacingFeet)).toBeLessThan(0.06)
+    if (columns.length > 1) expect(Math.abs(columns[1] - columns[0] - item.report.columnSpacingFeet)).toBeLessThan(0.06)
+    expect(results.levelVariationDb).toBe(item.report.levelVariationDb)
+    // This app rounds the amplifier up to a whole watt.
+    expect(results.amplifierWatts).toBe(Math.ceil(item.report.amplifierWatts))
   })
 })
 
