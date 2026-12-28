@@ -117,8 +117,8 @@ export interface CalculationResults extends LayoutResult {
   targetSplDb: number
   differenceDb: number
   transformerLoadWatts: number | null
-  /** Transformer load plus 20%. */
-  amplifierWatts: number | null
+  /** Transformer load plus 20%, or the speakers' rated power plus 20% for a direct connection, as DSD 3.9 does. */
+  amplifierWatts: number
   /** Estimated drop in the outer 3 ft compared with the middle. Null when the plan is too large to estimate. */
   wallDropDb: number | null
   /** True when moving speakers toward the walls would make a noticeable difference. */

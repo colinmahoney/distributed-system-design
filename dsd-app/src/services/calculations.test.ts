@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { useCases } from '../data/useCases'
 import { METERS_PER_FOOT } from '../utils/units'
-import { applyRecommendation, calculateResults, getProduct, getProducts, getRecommendation, getSuggestableProducts, getSuitedProducts, searchProducts } from './calculations'
+import { applyRecommendation, calculateResults, getConnectionOption, getProduct, getProducts, getRecommendation, getSuggestableProducts, getSuitedProducts, searchProducts } from './calculations'
 import programResults from './dsd-program-results.json'
 import reference from './dsd-reference.json'
+import { describeAmplifier, directAmplifierNote } from './power'
 import type { Density, DesignConfiguration } from '../types'
 
 const feet = (value: number) => value * METERS_PER_FOOT
@@ -78,9 +79,8 @@ describe('results from running DSD 3.9.0', () => {
     if (rows.length > 1) expect(Math.abs(rows[1] - rows[0] - item.report.rowSpacingFeet)).toBeLessThan(0.06)
     if (columns.length > 1) expect(Math.abs(columns[1] - columns[0] - item.report.columnSpacingFeet)).toBeLessThan(0.06)
     expect(results.levelVariationDb).toBe(item.report.levelVariationDb)
-    // This app rounds the amplifier up to a whole watt, and does not size one for direct connections.
-    const isDirect = item.connectionOption.includes('direct')
-    expect(results.amplifierWatts).toBe(isDirect ? null : Math.ceil(item.report.amplifierWatts))
+    // This app rounds the amplifier up to a whole watt.
+    expect(results.amplifierWatts).toBe(Math.ceil(item.report.amplifierWatts))
   })
 })
 
@@ -224,6 +224,21 @@ describe('recommendations', () => {
 })
 
 describe('results', () => {
+  it('sizes the amplifier for a direct connection from the rated power, and flags uncertain ratings', () => {
+    const describe = (productId: string) => {
+      const design = { ...config, productId, category: getProduct(productId).category, connectionOption: '8 ohms direct' }
+      const results = calculateResults(design)
+      return { results, ...describeAmplifier(results, getConnectionOption(getProduct(productId), '8 ohms direct')) }
+    }
+    const { results, label, value } = describe('control-68hp')
+    expect(results.transformerLoadWatts).toBeNull()
+    expect(results.amplifierWatts).toBe(results.quantity * 180)
+    expect(label).toBe('Amplifier (rated power plus 20%)')
+    expect(value).toBe(`${results.quantity} × 150 W + 20% = ${results.quantity * 180} W in total`)
+    expect(directAmplifierNote(getProduct('control-68hp'))).not.toContain('to be confirmed')
+    expect(directAmplifierNote(getProduct('control-226c-t'))).toContain('to be confirmed')
+  })
+
   it('calculates transformer load and amplifier size', () => {
     const results = calculateResults(config)
     expect(results.transformerLoadWatts).toBe(results.quantity * 15)
@@ -233,7 +248,9 @@ describe('results', () => {
   it('does not treat direct impedance as a transformer load', () => {
     const results = calculateResults({ ...config, productId: 'control-42c', connectionOption: '16 ohms direct' })
     expect(results.transformerLoadWatts).toBeNull()
-    expect(results.amplifierWatts).toBeNull()
+    // Sized from the rated power, not from the 16 ohms.
+    const { calculationWatts } = getConnectionOption(getProduct('control-42c'), '16 ohms direct')
+    expect(results.amplifierWatts).toBe(Math.ceil(results.quantity * calculationWatts * 1.2))
   })
 
   it('stays finite when a room dimension is zero or the ceiling is below the listeners', () => {

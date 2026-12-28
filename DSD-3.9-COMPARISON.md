@@ -58,7 +58,7 @@ Rooms are length × width × speaker height in feet. Listeners are at 4 ft in ev
 
 ## Level variation, spacing and amplifier power
 
-These come from the saved reports for T02, T04, T05, T06, T11 to T15, T17 and T22. All match, except that this tool gives no amplifier power for a direct connection. DSD 3.9 gives one level variation figure for each layout and density, whatever the room or speaker.
+These come from the saved reports for T02, T04, T05, T06, T11 to T15, T17 and T22. All match. DSD 3.9 gives one level variation figure for each layout and density, whatever the room or speaker.
 
 | Density | Square (dB) | Hexagonal (dB) |
 |---|---|---|
@@ -70,7 +70,7 @@ These come from the saved reports for T02, T04, T05, T06, T11 to T15, T17 and T2
 
 Amplifier power is the transformer load plus 20%. This tool rounds it up to a whole watt, so T06 shows 22 W where DSD 3.9 shows 21.6 W.
 
-For a direct connection, DSD 3.9 uses the speaker's rated power in the same way: T17 gives 4 × 150 W plus 20%, or 720 W. This tool shows "To be confirmed" instead.
+For a direct connection, DSD 3.9 uses the speaker's rated power in the same way: T17 gives 4 × 150 W plus 20%, or 720 W. This tool does the same.
 
 The automatic tests check these results, from `dsd-app/src/services/dsd-program-results.json`.
 

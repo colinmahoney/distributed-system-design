@@ -9,6 +9,7 @@ import { useCases } from '../data/useCases'
 import { applyRecommendation, createQuantityEstimator, createSplEstimator, getConnectionOption, getDensity, getProduct, getProducts, getSuitedProducts, searchProducts } from '../services/calculations'
 import { densityNames } from '../services/layout'
 import { describeRows } from '../services/measurements'
+import { describeAmplifier, directAmplifierNote } from '../services/power'
 import { groupModels, modelFamily, type ModelGroup } from '../services/modelGroups'
 import type { Density, Loudspeaker, LoudspeakerConnectionOption } from '../types'
 import { readStored, writeStored } from '../utils/storage'
@@ -37,6 +38,7 @@ export function ExpertScreen(props: ScreenProps) {
   const currentId = hasSpeaker ? config.productId : null
   const product = getProduct(config.productId)
   const selectedOption = getConnectionOption(product, config.connectionOption)
+  const amplifier = describeAmplifier(results, selectedOption)
   const isModelOverride = config.productId !== recommendation?.productId
   const isRecommended = !isModelOverride && config.connectionOption === recommendation?.connectionOption
 
@@ -257,8 +259,9 @@ export function ExpertScreen(props: ScreenProps) {
             <dd>{results.transformerLoadWatts === null
               ? 'Not applicable (direct input)'
               : `${results.quantity} × ${selectedOption.watts} W = ${results.transformerLoadWatts} W`}</dd>
-            <dt>Amplifier (load plus 20%)</dt><dd>{results.amplifierWatts === null ? 'To be confirmed' : `${results.amplifierWatts} W`}</dd>
+            <dt>{amplifier.label}</dt><dd>{amplifier.value}</dd>
           </dl>
+          {selectedOption.kind === 'direct' && <p>{directAmplifierNote(product)}</p>}
           <p className="muted small">Uses JBL’s DSD 3.9 formulas and corrected speaker data. Not yet validated by JBL engineering. Levels at the walls are estimates.</p></>}
         </section>
       </div>
