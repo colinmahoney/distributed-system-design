@@ -15,6 +15,10 @@ Items are grouped by what they are waiting on, with the most important first. Si
 
 ### To decide
 
+- [ ] **Control 68HP at 8 ohms:** should the "no speaker fits" message name it? For high-energy music, 21 of 100 simulated pendant rooms get no recommendation. In 17 of them the 68HP reaches 95 dB, but only on its 8 ohm connection. No other suggestable pendant model does.
+  - In those 17 rooms its 68 W tap falls 1.2 to 2.5 dB short. In 16 of them the speakers hang at 20 ft, and in the other at 15 ft.
+  - The tool would still not recommend it automatically, because it does not size the amplifier for direct connections.
+  - Suggested wording: "The Control 68HP can reach this level if it connects directly to the amplifier. Ask an audio designer about that option."
 - [ ] **Expert route:** should experts set the speaker quantity or the spacing? Suggestion: start with quantity and work out the spacing from it.
 - [ ] **Guided route, ceiling page:** should it start with nothing selected, so speakers appear only after someone picks a ceiling type? It currently starts with a flat, 9 ft ceiling. Suggestion: keep it, because people see speakers straight away and can easily change it.
 
