@@ -40,7 +40,7 @@ npm run lint
 - Placement near the walls: by default speakers keep DSD 3.9's exact spacing, which leaves any leftover distance at the walls. "People sit along the walls" spreads the same speakers outward, only where that helps.
 - The expert list starts with models that suit the application (`getSuitedProducts` in `src/services/calculations.ts`): those the tool may recommend that also reach the target on any connection. There is no upper limit, since a system can be turned down.
 - The remembered start route and favorite models are kept in the browser's local storage.
-- The recommendation is the model that reaches the target with the fewest speakers, then the least power. It leaves out discontinued and limited-availability models, voice-alarm versions, unconfirmed coverage angles, and models without enough bass for the use. The 8100, CSS and LCT ranges are suggested for paging only.
+- The recommendation is the model that reaches the target with the fewest speakers, then the least power. If none reaches it on a transformer tap, the tool recommends nothing, says so, and points to JBL. It leaves out discontinued and limited-availability models, voice-alarm versions, unconfirmed coverage angles, and models without enough bass for the use. The 8100, CSS and LCT ranges are suggested for paging only.
 
 ## Main integration points
 

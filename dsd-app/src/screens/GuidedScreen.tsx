@@ -1,5 +1,6 @@
 import { Fragment } from 'react'
 import { HeightField, RoomFields } from '../components/RoomFields'
+import { NoFit } from '../components/NoFit'
 import { RoomPlan } from '../components/RoomPlan'
 import type { ScreenProps } from '../components/screenProps'
 import { useCases } from '../data/useCases'
@@ -41,6 +42,14 @@ function SystemStep({ config, results, update }: Omit<ScreenProps, 'updateRequir
   const product = getProduct(config.productId)
   const option = getConnectionOption(product, config.connectionOption)
   const useCase = useCases.find((item) => item.id === config.useCaseId) ?? useCases[0]
+  if (!results.hasSpeaker) {
+    return (
+      <>
+        <h1>We don’t have a speaker to suggest</h1>
+        <NoFit results={results} category={config.category} useCase={useCase} />
+      </>
+    )
+  }
   const estimate = createSplEstimator(config)
   const estimateSpl = (tap: LoudspeakerConnectionOption) => estimate(product, tap)
   const taps = product.options.filter((item) => item.kind === 'transformer')
@@ -51,15 +60,14 @@ function SystemStep({ config, results, update }: Omit<ScreenProps, 'updateRequir
   return (
     <>
       <h1>{results.quantity} × {product.model}</h1>
+      {results.recommendation === null && <NoFit results={results} category={config.category} useCase={useCase} />}
       {config.manualModelOverride ? (
         <div className="note">
           <p>You chose this speaker yourself, so it stays when you change your answers.</p>
-          <button type="button" className="secondary-button" onClick={() => update(applyRecommendation(config))}>Use the suggested speaker</button>
+          <button type="button" className="secondary-button" onClick={() => update(applyRecommendation(config))}>{results.recommendation ? 'Use the suggested speaker' : 'Clear this speaker'}</button>
         </div>
-      ) : results.recommendation.meetsTarget ? (
+      ) : results.recommendation && (
         <p>{results.recommendation.modelsMeetingTarget} current {config.category} {results.recommendation.modelsMeetingTarget === 1 ? 'speaker' : 'speakers'} can reach the {target} dB you need for {useCase.name.toLowerCase()} in a {dimensions} room. We suggest this one because it does it with the fewest speakers, then the least power.</p>
-      ) : (
-        <p className="note">No current {config.category} speaker reaches the {target} dB you need in this room. This is the closest. Ask an audio designer, or choose a quieter use.</p>
       )}
       <h2>How loud should it be able to go?</h2>
       {taps.length > 0 ? (
@@ -103,6 +111,7 @@ function SystemStep({ config, results, update }: Omit<ScreenProps, 'updateRequir
 
 export function GuidedScreen({ step, onStepChange, ...props }: ScreenProps & { step: number; onStepChange: (step: number) => void }) {
   const { config, results, update, updateRequirements } = props
+  const useCase = useCases.find((item) => item.id === config.useCaseId) ?? useCases[0]
   const lastStep = steps.length - 1
   return (
     <main className="guided-screen">
@@ -182,13 +191,16 @@ export function GuidedScreen({ step, onStepChange, ...props }: ScreenProps & { s
         </section>
         <section className="guided-plan">
           <h2>Your room from above</h2>
-          <RoomPlan config={config} results={results} showSpeakers={step > 0} showCoverage showMeasurements={step === lastStep} />
+          <RoomPlan config={config} results={results} showSpeakers={step > 0 && results.hasSpeaker} showCoverage showMeasurements={step === lastStep} />
           {step === 0
             ? <p>Next, tell us about the ceiling and we’ll place the speakers.</p>
-            : <p><strong>{results.quantity} {results.quantity === 1 ? 'speaker' : 'speakers'}</strong> for this room. Each circle shows the main area one speaker covers.</p>}
+            : !results.hasSpeaker
+              // The last step already says this beside the plan.
+              ? step < lastStep && <NoFit results={results} category={config.category} useCase={useCase} />
+              : <p><strong>{results.quantity} {results.quantity === 1 ? 'speaker' : 'speakers'}</strong> for this room. Each circle shows the main area one speaker covers.</p>}
           {step > 0 && results.heightTooLow && <p className="note" role="alert">The speakers need to be at least 2 ft above the listeners. Check the height.</p>}
-          {step >= 3 && <p><strong>At the walls:</strong> {describeWalls(results.wallDropDb)}.{config.peopleAlongWalls && !results.wallOptionHelps && ' The standard layout already suits people along the walls.'}</p>}
-          {step > 0 && <p className="muted small">Uses JBL’s DSD 3.9 formulas and corrected speaker data. Not yet validated by JBL engineering. Levels at the walls are estimates.</p>}
+          {step >= 3 && results.hasSpeaker && <p><strong>At the walls:</strong> {describeWalls(results.wallDropDb)}.{config.peopleAlongWalls && !results.wallOptionHelps && ' The standard layout already suits people along the walls.'}</p>}
+          {step > 0 && results.hasSpeaker && <p className="muted small">Uses JBL’s DSD 3.9 formulas and corrected speaker data. Not yet validated by JBL engineering. Levels at the walls are estimates.</p>}
         </section>
       </div>
     </main>

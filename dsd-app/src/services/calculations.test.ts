@@ -104,7 +104,7 @@ describe('speaker data', () => {
 describe('recommendations', () => {
   it.each(useCases.map((item) => item.id))('recommends a tap that reaches the %s target', (useCaseId) => {
     const recommended = applyRecommendation({ ...config, useCaseId })
-    expect(getRecommendation(recommended).meetsTarget).toBe(true)
+    expect(getRecommendation(recommended)).not.toBeNull()
     expect(calculateResults(recommended).meetsTarget).toBe(true)
   })
 
@@ -123,7 +123,7 @@ describe('recommendations', () => {
     for (const [length, width, height] of [[24, 24, 9], [49, 35, 9], [60, 40, 14]]) {
       const recommended = applyRecommendation({ ...config, useCaseId, room: room(length, width, height) })
       const suited = getSuitedProducts(recommended).map((product) => product.id)
-      expect(suited.includes(recommended.productId)).toBe(getRecommendation(recommended).meetsTarget)
+      expect(suited).toContain(getRecommendation(recommended)?.productId)
     }
   })
 
@@ -156,10 +156,32 @@ describe('recommendations', () => {
     expect(results.estimatedSplDb).toBeGreaterThanOrEqual(88)
   })
 
-  it('says so when no listed model reaches the target', () => {
-    const recommended = applyRecommendation({ ...config, category: 'pendant', customTargetDb: 115 })
-    expect(getRecommendation(recommended).meetsTarget).toBe(false)
-    expect(calculateResults(recommended).meetsTarget).toBe(false)
+  it.each(['ceiling', 'pendant'] as const)('recommends nothing when no %s model reaches the target', (category) => {
+    const design = applyRecommendation({ ...config, category, customTargetDb: 130 })
+    expect(getRecommendation(design)).toBeNull()
+    expect(calculateResults(design)).toMatchObject({ recommendation: null, hasSpeaker: false, fitsDirectOnly: false })
+  })
+
+  it('recommends nothing, without an error, when no model has enough bass', () => {
+    const highEnergy = useCases.find((item) => item.id === 'high-energy')!
+    const { bassLimitHz } = highEnergy
+    highEnergy.bassLimitHz = 1
+    try {
+      const design = applyRecommendation({ ...config, useCaseId: 'high-energy', connectionOption: '' })
+      expect(calculateResults(design)).toMatchObject({ recommendation: null, hasSpeaker: false })
+    } finally {
+      highEnergy.bassLimitHz = bassLimitHz
+    }
+  })
+
+  it('says when only a direct connection reaches the target', () => {
+    const design = applyRecommendation({ ...config, category: 'pendant', useCaseId: 'high-energy', room: room(40, 26, 20) })
+    expect(calculateResults(design)).toMatchObject({ recommendation: null, hasSpeaker: false, fitsDirectOnly: true })
+  })
+
+  it('keeps a model the user picked, even when nothing is recommended', () => {
+    const results = calculateResults({ ...config, customTargetDb: 130, manualModelOverride: true })
+    expect(results).toMatchObject({ recommendation: null, hasSpeaker: true, meetsTarget: false })
   })
 })
 
