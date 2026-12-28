@@ -37,6 +37,8 @@ Items are grouped by what they are waiting on, with the most important first. Si
 ## Waiting on something else
 
 - [ ] **Compare a few rooms with a working copy of DSD 3.9.**
+  - 21 tests are ready to run in the "DSD 3.9 comparison tests" sheet, with the expected results alongside.
+  - Afterwards: add a short record of the results to this project, and add the real DSD 3.9 results to the automatic tests.
 - [ ] **Confirm the speaker list** against an approved JBL catalog. Models, taps, category and availability were checked against jblpro.com on December 26, 2026.
 
 ## Optional, for the future
