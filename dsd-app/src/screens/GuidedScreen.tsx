@@ -6,6 +6,7 @@ import type { ScreenProps } from '../components/screenProps'
 import { useCases } from '../data/useCases'
 import { applyRecommendation, createSplEstimator, getConnectionOption, getProduct } from '../services/calculations'
 import { describeRows } from '../services/measurements'
+import { directAmplifierNote } from '../services/power'
 import type { LoudspeakerCategory, LoudspeakerConnectionOption, UseCase } from '../types'
 import { describeWalls, formatDistance } from '../utils/units'
 
@@ -100,7 +101,9 @@ function SystemStep({ config, results, update }: Omit<ScreenProps, 'updateRequir
       {taps.length > 0 && option.kind === 'direct' && <p className="note">This design uses the {option.label} connection, so none of these settings is in use.</p>}
       <p>
         <strong>For your installer:</strong> {results.quantity} × {product.model}, {option.kind === 'transformer' ? `set to the ${option.label}` : option.label}
-        {results.transformerLoadWatts !== null && `, ${results.transformerLoadWatts} W total. Allow a ${results.amplifierWatts} W amplifier`}.
+        {results.transformerLoadWatts !== null
+          ? `, ${results.transformerLoadWatts} W total. Allow a ${results.amplifierWatts} W amplifier.`
+          : `. Allow ${results.amplifierWatts} W of amplifier power in total (${results.quantity} × ${option.calculationWatts} W plus 20%). ${directAmplifierNote(product)}`}
       </p>
       <dl className="details">
         {describeRows(results, config).map(([label, value]) => <Fragment key={label}><dt>{label}</dt><dd>{value}</dd></Fragment>)}

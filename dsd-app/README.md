@@ -28,7 +28,7 @@ npm run lint
 - Results have not been validated by JBL engineering. The level at the walls is a simplified estimate that DSD 3.9 does not have.
 - `coverageAngleDeg` is measured at listener height and is narrower than the angle on product pages. Never use the published angle for spacing.
 - Surface-mount models are left out.
-- Direct connections use the model's rated power for levels. Amplifier size for them is still to be confirmed.
+- Direct connections use the model's rated power for levels. Their amplifier size is that rated power plus 20%, as in DSD 3.9.
 - PDF export uses jsPDF, an MIT-licensed library.
 - No backend, authentication, or database is required.
 

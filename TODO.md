@@ -17,7 +17,7 @@ Items are grouped by what they are waiting on, with the most important first. Si
 
 - [ ] **Control 68HP at 8 ohms:** should the "no speaker fits" message name it? For high-energy music, 21 of 100 simulated pendant rooms get no recommendation. In 17 of them the 68HP reaches 95 dB, but only on its 8 ohm connection. No other suggestable pendant model does.
   - In those 17 rooms its 68 W tap falls 1.2 to 2.5 dB short. In 16 of them the speakers hang at 20 ft, and in the other at 15 ft.
-  - The tool would still not recommend it automatically, because it does not size the amplifier for direct connections.
+  - The tool would still not recommend it automatically, because splitting 8 ohm speakers across amplifier channels needs an audio designer.
   - Suggested wording: "The Control 68HP can reach this level if it connects directly to the amplifier. Ask an audio designer about that option."
 
 ## Waiting on JBL engineering

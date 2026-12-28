@@ -156,7 +156,7 @@ export function calculateResults(config: DesignConfiguration): CalculationResult
     targetSplDb,
     differenceDb,
     transformerLoadWatts: loadWatts === null ? null : Number(loadWatts.toFixed(1)),
-    amplifierWatts: loadWatts === null ? null : Math.ceil(Number((loadWatts * 1.2).toFixed(6))),
+    amplifierWatts: Math.ceil(Number(((loadWatts ?? layout.quantity * connectionOption.calculationWatts) * 1.2).toFixed(6))),
     wallDropDb,
     wallOptionHelps: (standard.wallDropDb ?? 0) - (towardWalls.wallDropDb ?? 0) >= NOTICEABLE_WALL_CHANGE_DB,
     heightTooLow: getDrop(config) < MIN_DROP_METERS - 1e-9,

@@ -1,9 +1,10 @@
 import { jsPDF } from 'jspdf'
 import type { CalculationResults, DesignConfiguration, Loudspeaker, UseCase } from '../types'
 import { describeWalls, formatDistance, formatRounded } from '../utils/units'
-import { getDensity } from './calculations'
+import { getConnectionOption, getDensity } from './calculations'
 import { densityNames } from './layout'
 import { describeRows, placeMeasurements } from './measurements'
+import { describeAmplifier, directAmplifierNote } from './power'
 
 export function exportPdf(
   config: DesignConfiguration,
@@ -140,9 +141,14 @@ export function exportPdf(
   pdf.text(`Total transformer load: ${results.transformerLoadWatts === null
     ? 'Not applicable (direct input)'
     : `${results.quantity} x ${config.connectionOption} = ${results.transformerLoadWatts} W`}`, margin, y)
-  if (results.amplifierWatts !== null) {
-    y += 16
-    pdf.text(`Amplifier (load plus 20%): ${results.amplifierWatts} W`, margin, y)
+  y += 16
+  const option = getConnectionOption(product, config.connectionOption)
+  const amplifier = describeAmplifier(results, option)
+  pdf.text(`${amplifier.label}: ${amplifier.value.replace('×', 'x')}`, margin, y)
+  if (option.kind === 'direct') {
+    y += 14
+    pdf.setFontSize(9)
+    pdf.text(directAmplifierNote(product), margin, y)
   }
 
   pdf.setFillColor(255, 245, 229)
