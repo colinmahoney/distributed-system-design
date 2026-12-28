@@ -3,7 +3,7 @@ import type { Arrangement, Density, LayoutResult, Loudspeaker, LoudspeakerPositi
 /*
  * Layout rules from JBL's Distributed System Design (DSD) 3.9.
  * By default this places speakers as DSD 3.9 does: at the density's exact spacing, with any leftover distance at the walls.
- * One difference: staggered rows follow the longer wall. DSD 3.9 always runs them along the length, so swapping length and width changed the design.
+ * One difference: a room can be wider than it is long, which DSD 3.9 does not allow. Staggered rows follow the longer wall, so the design turns with the room.
  */
 
 interface DensityRule {
