@@ -19,7 +19,6 @@ Items are grouped by what they are waiting on, with the most important first. Si
   - In those 17 rooms its 68 W tap falls 1.2 to 2.5 dB short. In 16 of them the speakers hang at 20 ft, and in the other at 15 ft.
   - The tool would still not recommend it automatically, because it does not size the amplifier for direct connections.
   - Suggested wording: "The Control 68HP can reach this level if it connects directly to the amplifier. Ask an audio designer about that option."
-- [ ] **Guided route, ceiling page:** should it start with nothing selected, so speakers appear only after someone picks a ceiling type? It currently starts with a flat, 9 ft ceiling. Suggestion: keep it, because people see speakers straight away and can easily change it.
 
 ## Waiting on JBL engineering
 
@@ -52,3 +51,4 @@ Not goals for the tool today.
 - [x] **Use real sensitivity and coverage figures for each model.** Taken from DSD 3.9 and corrected against jblpro.com.
 - [x] **Be up front when no speaker fits.** Instead of an error or the closest speaker, the tool recommends nothing and points to JBLPro.com and the JBL sales team. People can still pick a model themselves in Expert.
 - [x] **Decide whether to recommend direct connections in loud pendant rooms.** Decided on December 28, 2026: no. When only a direct connection reaches the target, the tool says so but recommends nothing.
+- [x] **Decide how the guided ceiling page starts.** Decided on December 28, 2026: keep the flat, 9 ft ceiling selected, so people see speakers straight away.
