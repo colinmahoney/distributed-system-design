@@ -15,7 +15,6 @@ Items are grouped by what they are waiting on, with the most important first. Si
 
 ### To decide
 
-- [ ] **Direct connections in loud pendant rooms:** should the tool recommend these? For high-energy music, 21 of 100 simulated pendant rooms have no transformer tap that reaches 95 dB, but in 17 of them a direct connection does. The tool says so, but recommends nothing.
 - [ ] **Expert route:** should experts set the speaker quantity or the spacing? Suggestion: start with quantity and work out the spacing from it.
 - [ ] **Guided route, ceiling page:** should it start with nothing selected, so speakers appear only after someone picks a ceiling type? It currently starts with a flat, 9 ft ceiling. Suggestion: keep it, because people see speakers straight away and can easily change it.
 
@@ -47,3 +46,4 @@ Items are grouped by what they are waiting on, with the most important first. Si
 - [x] **Replace the stand-in application filter** in the expert model list. It now uses the same checks as the recommendation, with no upper limit on level.
 - [x] **Use real sensitivity and coverage figures for each model.** Taken from DSD 3.9 and corrected against jblpro.com.
 - [x] **Be up front when no speaker fits.** Instead of an error or the closest speaker, the tool recommends nothing and points to JBLPro.com and the JBL sales team. People can still pick a model themselves in Expert.
+- [x] **Decide whether to recommend direct connections in loud pendant rooms.** Decided on December 28, 2026: no. When only a direct connection reaches the target, the tool says so but recommends nothing.
