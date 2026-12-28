@@ -13,3 +13,7 @@ npm run dev
 See [`dsd-app/README.md`](./dsd-app/README.md) for validation commands, project status, and implementation notes.
 
 See [`TODO.md`](./TODO.md) for planned work and open questions.
+
+## Publish the app
+
+Every push to `main` tests the app and publishes it to GitHub Pages at <https://colinmahoney.github.io/distributed-system-design/>. This needs **Settings > Pages > Source** set to **GitHub Actions**.
