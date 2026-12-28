@@ -22,8 +22,8 @@ npm run lint
 
 ## Status
 
-- Layout and level formulas come from JBL's Distributed System Design (DSD) 3.9. `src/services/dsd-reference.json` holds 48 reference results that the tests check against. They come from a port of the compiled program, not from running DSD 3.9 itself, so compare a few rooms with a working copy.
-- One deliberate difference from DSD 3.9: hexagonal rows follow the longer wall. DSD 3.9 always runs them along the length, so swapping length and width gave a different design.
+- Layout and level formulas come from JBL's Distributed System Design (DSD) 3.9. `src/services/dsd-reference.json` holds 48 reference results that the tests check against. They come from a port of the compiled program. `src/services/dsd-program-results.json` holds 22 results from running DSD 3.9 itself. See [the comparison](../DSD-3.9-COMPARISON.md).
+- One difference from DSD 3.9: a room can be wider than it is long. DSD 3.9 does not allow that. Hexagonal rows follow the longer wall, so swapping length and width gives the same design, turned with the room.
 - Speaker data started from DSD 3.9 and was corrected against jblpro.com product pages on December 26, 2026. Open questions are listed on each model as `toConfirm`.
 - Results have not been validated by JBL engineering. The level at the walls is a simplified estimate that DSD 3.9 does not have.
 - `coverageAngleDeg` is measured at listener height and is narrower than the angle on product pages. Never use the published angle for spacing.

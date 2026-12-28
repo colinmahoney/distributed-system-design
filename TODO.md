@@ -36,9 +36,6 @@ Items are grouped by what they are waiting on, with the most important first. Si
 
 ## Waiting on something else
 
-- [ ] **Compare a few rooms with a working copy of DSD 3.9.**
-  - 21 tests are ready to run in the "DSD 3.9 comparison tests" sheet, with the expected results alongside.
-  - Afterwards: add a short record of the results to this project, and add the real DSD 3.9 results to the automatic tests.
 - [ ] **Confirm the speaker list** against an approved JBL catalog. Models, taps, category and availability were checked against jblpro.com on December 26, 2026.
 
 ## Optional, for the future
@@ -54,3 +51,4 @@ Not goals for the tool today.
 - [x] **Be up front when no speaker fits.** Instead of an error or the closest speaker, the tool recommends nothing and points to JBLPro.com and the JBL sales team. People can still pick a model themselves in Expert.
 - [x] **Decide whether to recommend direct connections in loud pendant rooms.** Decided on December 28, 2026: no. When only a direct connection reaches the target, the tool says so but recommends nothing.
 - [x] **Decide how the guided ceiling page starts.** Decided on December 28, 2026: keep the flat, 9 ft ceiling selected, so people see speakers straight away.
+- [x] **Compare a few rooms with a working copy of DSD 3.9.** Of 22 designs, 19 match and 3 differ as expected, because of corrected speaker data. See [the comparison](./DSD-3.9-COMPARISON.md).

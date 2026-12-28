@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { useCases } from '../data/useCases'
 import { METERS_PER_FOOT } from '../utils/units'
 import { applyRecommendation, calculateResults, getProduct, getProducts, getRecommendation, getSuggestableProducts, getSuitedProducts, searchProducts } from './calculations'
+import programResults from './dsd-program-results.json'
 import reference from './dsd-reference.json'
 import type { Density, DesignConfiguration } from '../types'
 
@@ -43,6 +44,30 @@ describe('DSD 3.9 formulas', () => {
     expect(results.estimatedSplDb).toBeCloseTo(item.averageSplDb, 1)
     expect(results.positions[0].x / METERS_PER_FOOT).toBeCloseTo(item.firstFromSideWallFeet, 2)
     expect(results.positions[0].y / METERS_PER_FOOT).toBeCloseTo(item.firstFromEndWallFeet, 2)
+  })
+})
+
+describe('results from running DSD 3.9.0', () => {
+  // DSD 3.9 shows one decimal place, so distances may differ by a little over half of that.
+  it.each(programResults)('matches $test, $productId', (item) => {
+    const design = {
+      ...config,
+      room: room(item.lengthFeet, item.widthFeet, item.speakerFeet),
+      category: getProduct(item.productId).category,
+      productId: item.productId,
+      connectionOption: item.connectionOption,
+      arrangement: item.arrangement as DesignConfiguration['arrangement'],
+      customDensity: item.density as Density,
+    }
+    const results = calculateResults(design)
+    expect(results.quantity).toBe(item.quantity)
+    expect(Math.abs(Math.min(...results.positions.map(({ x }) => x)) / METERS_PER_FOOT - item.firstFromSideWallFeet)).toBeLessThan(0.06)
+    expect(Math.abs(Math.min(...results.positions.map(({ y }) => y)) / METERS_PER_FOOT - item.firstFromEndWallFeet)).toBeLessThan(0.06)
+    // Where this app corrects DSD 3.9's data, dsdData holds the figure that DSD 3.9 appears to use.
+    const { sensitivityDb } = getProduct(item.productId)
+    const watts = getProduct(item.productId).options.find(({ label }) => label === item.connectionOption)!.calculationWatts
+    const dataDifferenceDb = (item.dsdData?.sensitivityDb ?? sensitivityDb) - sensitivityDb + 10 * Math.log10((item.dsdData?.watts ?? watts) / watts)
+    expect(Math.abs(results.estimatedSplDb + dataDifferenceDb - item.averageSplDb)).toBeLessThan(0.1)
   })
 })
 
