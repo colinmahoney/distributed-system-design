@@ -15,7 +15,7 @@ Items are grouped by what they are waiting on, with the most important first. Si
 
 ### To decide
 
-- [ ] **Loud pendant rooms:** what should the tool offer when no speaker is loud enough? For high-energy music, 21 of 100 simulated pendant rooms had no suggestable model that reaches 95 dB. The guided route shows the closest one and says to ask an audio designer.
+- [ ] **Direct connections in loud pendant rooms:** should the tool recommend these? For high-energy music, 21 of 100 simulated pendant rooms have no transformer tap that reaches 95 dB, but in 17 of them a direct connection does. The tool says so, but recommends nothing.
 - [ ] **Expert route:** should experts set the speaker quantity or the spacing? Suggestion: start with quantity and work out the spacing from it.
 - [ ] **Guided route, ceiling page:** should it start with nothing selected, so speakers appear only after someone picks a ceiling type? It currently starts with a flat, 9 ft ceiling. Suggestion: keep it, because people see speakers straight away and can easily change it.
 
@@ -25,7 +25,7 @@ Items are grouped by what they are waiting on, with the most important first. Si
   - These are placeholders, not JBL figures. They decide which models are suggested, and live in `dsd-app/src/data/useCases.ts`.
   - Close calls: the Control 414C/T Micro (69 Hz) qualifies for foreground music, the Control 426C/T (72 Hz) misses it, and the Control 416C/T (61 Hz) misses high-energy.
   - Foreground and high-energy matter most. Moving the background limit 10 Hz either way did not change any simulated suggestion.
-  - Before lowering the high-energy limit, handle having no suitable model (see "Ready to build").
+  - Lowering the high-energy limit to 50 Hz would rule out every pendant speaker.
   - Needs: an answer from engineering (question 10 in the team's DSD v3.9 known issues doc).
 - [ ] **Get the open data questions answered.** Ten models have them, listed as `toConfirm` in `dsd-app/src/data/products.json`.
   - Ask about coverage angles first. They keep five models out of suggestions: Control 412C/T, LCT 81 C/T, Control 412C/T-VA, Control 414C/T-VA and Control 416C/T-VA.
@@ -40,10 +40,10 @@ Items are grouped by what they are waiting on, with the most important first. Si
 
 ## Ready to build
 
-- [ ] **Handle having no suitable model.** If no speaker qualifies, the recommendation code throws an error. This cannot happen with today's limits, but lowering the high-energy bass limit to 50 Hz rules out every pendant speaker.
 - [ ] **Let experts set their own speaker quantity or spacing**, once we decide which (see "To decide").
 
 ## Done
 
 - [x] **Replace the stand-in application filter** in the expert model list. It now uses the same checks as the recommendation, with no upper limit on level.
 - [x] **Use real sensitivity and coverage figures for each model.** Taken from DSD 3.9 and corrected against jblpro.com.
+- [x] **Be up front when no speaker fits.** Instead of an error or the closest speaker, the tool recommends nothing and points to JBLPro.com and the JBL sales team. People can still pick a model themselves in Expert.

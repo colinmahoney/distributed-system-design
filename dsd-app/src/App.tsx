@@ -90,7 +90,7 @@ function App() {
           <div className="header-actions">
             <Segmented label="Mode" value={route} onChange={setRoute} onDark
               options={[{ value: 'guided', label: 'Guided' }, { value: 'expert', label: 'Expert' }]} />
-            <button type="button" className="primary-button" onClick={runExport}>Export PDF</button>
+            <button type="button" className="primary-button" disabled={!results.hasSpeaker} onClick={runExport}>Export PDF</button>
           </div>
         )}
       </header>

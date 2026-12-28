@@ -104,36 +104,29 @@ export function getSuitedProducts(config: DesignConfiguration): Loudspeaker[] {
 
 /**
  * Recommends the model that reaches the target with the fewest speakers, then the least power.
- * If none reaches it, recommends the loudest.
+ * Returns null if none reaches it, rather than suggesting a speaker that does not suit the room.
  */
-export function getRecommendation(config: DesignConfiguration): Recommendation {
+export function getRecommendation(config: DesignConfiguration): Recommendation | null {
   const target = getTargetSpl(config)
   const estimateSpl = createSplEstimator(config)
   const estimateQuantity = createQuantityEstimator(config)
-  const candidates = getSuggestableProducts(config).flatMap((product) => {
-    const taps = product.options
-      .filter((option) => option.kind === 'transformer')
-      .map((option) => ({ product, option, spl: estimateSpl(product, option), quantity: estimateQuantity(product) }))
-      .sort((a, b) => a.option.calculationWatts - b.option.calculationWatts)
-    const best = taps.find((tap) => tap.spl >= target) ?? taps.at(-1)
-    return best ? [best] : []
-  })
-  const meeting = candidates
-    .filter((item) => item.spl >= target)
-    .sort((a, b) => a.quantity - b.quantity || a.option.calculationWatts - b.option.calculationWatts)
-  const choice = meeting[0] ?? candidates.sort((a, b) => b.spl - a.spl)[0]
-  if (!choice) throw new Error(`No transformer models are listed for ${config.category} mounting`)
-  return {
-    productId: choice.product.id,
-    connectionOption: choice.option.label,
-    meetsTarget: meeting.length > 0,
-    modelsMeetingTarget: meeting.length,
-  }
+  const meeting = getSuggestableProducts(config).flatMap((product) => {
+    const [option] = product.options
+      .filter((item) => item.kind === 'transformer' && estimateSpl(product, item) >= target)
+      .sort((a, b) => a.calculationWatts - b.calculationWatts)
+    return option ? [{ product, option, quantity: estimateQuantity(product) }] : []
+  }).sort((a, b) => a.quantity - b.quantity || a.option.calculationWatts - b.option.calculationWatts)
+  if (meeting.length === 0) return null
+  const [{ product, option }] = meeting
+  return { productId: product.id, connectionOption: option.label, modelsMeetingTarget: meeting.length }
 }
 
 /** Points the design at the recommended model and tap, and clears any manual choices. */
 export function applyRecommendation(config: DesignConfiguration): DesignConfiguration {
+  // With no recommendation, the first model only keeps the design valid. hasSpeaker is false, so it is never shown.
+  const [placeholder] = getProducts(config.category)
   const { productId, connectionOption } = getRecommendation(config)
+    ?? { productId: placeholder.id, connectionOption: placeholder.options[0].label }
   return { ...config, productId, connectionOption, manualModelOverride: false, manualConnectionOverride: false }
 }
 
@@ -151,11 +144,14 @@ export function calculateResults(config: DesignConfiguration): CalculationResult
   const { layout, wallDropDb } = config.peopleAlongWalls ? towardWalls : standard
   const estimatedSplDb = createSplEstimator(config)(product, connectionOption)
   const differenceDb = Number((estimatedSplDb - targetSplDb).toFixed(1))
+  const recommendation = getRecommendation(config)
   const loadWatts = connectionOption.watts === null ? null : layout.quantity * connectionOption.watts
 
   return {
     ...layout,
-    recommendation: getRecommendation(config),
+    recommendation,
+    fitsDirectOnly: recommendation === null && getSuitedProducts(config).length > 0,
+    hasSpeaker: recommendation !== null || config.manualModelOverride,
     estimatedSplDb,
     targetSplDb,
     differenceDb,

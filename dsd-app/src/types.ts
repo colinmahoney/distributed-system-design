@@ -91,7 +91,6 @@ export interface LoudspeakerPosition {
 export interface Recommendation {
   productId: string
   connectionOption: string
-  meetsTarget: boolean
   modelsMeetingTarget: number
 }
 
@@ -108,7 +107,12 @@ export interface LayoutResult {
 }
 
 export interface CalculationResults extends LayoutResult {
-  recommendation: Recommendation
+  /** Null when no suitable model reaches the target on a transformer tap. */
+  recommendation: Recommendation | null
+  /** Nothing is recommended, but a suitable model reaches the target on a direct connection. */
+  fitsDirectOnly: boolean
+  /** False when nothing is recommended and the user has not picked a model. The speaker and its results must not be shown. */
+  hasSpeaker: boolean
   estimatedSplDb: number
   targetSplDb: number
   differenceDb: number

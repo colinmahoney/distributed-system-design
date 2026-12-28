@@ -1,4 +1,5 @@
 import { Fragment, useState } from 'react'
+import { NoFit } from '../components/NoFit'
 import { NumberInput } from '../components/NumberInput'
 import { HeightField, ListenerField, RoomFields } from '../components/RoomFields'
 import { RoomPlan } from '../components/RoomPlan'
@@ -32,12 +33,12 @@ export function ExpertScreen(props: ScreenProps) {
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({})
   const [favorites, setFavorites] = useState(readFavorites)
 
-  const { recommendation, targetSplDb } = results
+  const { recommendation, targetSplDb, hasSpeaker } = results
+  const currentId = hasSpeaker ? config.productId : null
   const product = getProduct(config.productId)
   const selectedOption = getConnectionOption(product, config.connectionOption)
-  const recommendedProduct = getProduct(recommendation.productId)
-  const isModelOverride = config.productId !== recommendation.productId
-  const isRecommended = !isModelOverride && config.connectionOption === recommendation.connectionOption
+  const isModelOverride = config.productId !== recommendation?.productId
+  const isRecommended = !isModelOverride && config.connectionOption === recommendation?.connectionOption
 
   const estimateSpl = createSplEstimator(config)
   const estimateQuantity = createQuantityEstimator(config)
@@ -51,7 +52,7 @@ export function ExpertScreen(props: ScreenProps) {
   const models = isSearching
     ? searchProducts(allModels, search)
     : allModels.filter((item) => showAll || suitedModels.includes(item) || favorites.includes(item.id)
-      || item.id === config.productId || item.id === recommendation.productId)
+      || item.id === currentId || item.id === recommendation?.productId)
   const favoriteModels = models.filter((item) => favorites.includes(item.id))
   const groups = [
     ...(favoriteModels.length > 0 ? [{ label: 'Favorites', models: favoriteModels }] : []),
@@ -60,7 +61,7 @@ export function ExpertScreen(props: ScreenProps) {
   // Keyed by number family, because a label's range shifts as the list is filtered.
   const groupKey = (group: ModelGroup) => group.label === 'Favorites' ? group.label : modelFamily(group.models[0])
   const isOpen = (group: ModelGroup) => isSearching || models.length <= SHORT_LIST || (openGroups[groupKey(group)]
-    ?? (group.label === 'Favorites' || group.models.some((item) => item.id === config.productId || item.id === recommendation.productId)))
+    ?? (group.label === 'Favorites' || group.models.some((item) => item.id === currentId || item.id === recommendation?.productId)))
 
   const selectConnection = (item: Loudspeaker, option: LoudspeakerConnectionOption) => {
     // Keeps the groups on screen as they are, rather than closing the previous model's group mid-click.
@@ -95,11 +96,11 @@ export function ExpertScreen(props: ScreenProps) {
           <div className="taps">
             {item.options.map((option) => {
               const difference = differenceFor(item, option)
-              const isSuggested = item.id === recommendation.productId && option.label === recommendation.connectionOption
+              const isSuggested = item.id === recommendation?.productId && option.label === recommendation.connectionOption
               return (
                 <button key={option.label} type="button"
                   className={difference >= 0 ? 'tap meets' : 'tap'}
-                  aria-pressed={item.id === config.productId && option.label === config.connectionOption}
+                  aria-pressed={item.id === currentId && option.label === config.connectionOption}
                   aria-label={`${item.model}, ${option.label}, ${formatDifference(difference)} against target${isSuggested ? ', recommended' : ''}`}
                   onClick={() => selectConnection(item, option)}>
                   <strong>{option.kind === 'direct' ? `${option.impedanceOhms} Ω` : `${option.watts} W`}</strong>
@@ -193,21 +194,22 @@ export function ExpertScreen(props: ScreenProps) {
           <div className="model-table" tabIndex={0} role="region" aria-label="Model list">
             {models.length > 0
               ? <table><thead><tr><th scope="col">Model</th><th scope="col">Speakers</th><th scope="col">Tap / direct impedance</th></tr></thead>{groups.map(renderGroup)}</table>
-              : <p className="empty">No {config.category} models match that search.</p>}
+              : <p className="empty">{isSearching ? `No ${config.category} models match that search.` : `No ${config.category} models suit this design. Choose All to see every model.`}</p>}
           </div>
         </section>
         <section className="design-panel" aria-label="Current design">
-          <div className="selection">
+          {!hasSpeaker && <h1>No speaker to recommend</h1>}
+          {recommendation === null && <NoFit results={results} category={config.category} useCase={useCase} />}
+          {hasSpeaker && <><div className="selection">
             <div>
               <h1>{product.model} {isModelOverride && <span className="tag">Override</span>}</h1>
               <p>{config.connectionOption} {!isRecommended && !isModelOverride && <span className="tag">Override</span>}</p>
               <p className="muted">
-                {isRecommended ? 'This is the recommended model and tap.' : `Recommended: ${recommendedProduct.model}, ${recommendation.connectionOption}`}
-                {!recommendation.meetsTarget && ' No listed tap reaches this target, so this is the closest.'}
+                {recommendation && (isRecommended ? 'This is the recommended model and tap.' : `Recommended: ${getProduct(recommendation.productId).model}, ${recommendation.connectionOption}`)}
               </p>
             </div>
             <button type="button" className="secondary-button" disabled={isRecommended && !config.manualModelOverride}
-              onClick={() => update(applyRecommendation(config))}>Restore recommendation</button>
+              onClick={() => update(applyRecommendation(config))}>{recommendation ? 'Restore recommendation' : 'Clear selection'}</button>
           </div>
           <dl className="metrics">
             <div><dt>Target SPL</dt><dd>{targetSplDb} dB</dd></div>
@@ -216,8 +218,9 @@ export function ExpertScreen(props: ScreenProps) {
               <dt>{results.meetsTarget ? 'Target met' : 'Target not met'}</dt><dd>{formatDifference(results.differenceDb)}</dd>
             </div>
           </dl>
+          </>}
           {results.heightTooLow && <p className="note" role="alert">The speakers need to be at least 2 ft above the listeners. Check the heights.</p>}
-          {(product.status !== 'current' || product.toConfirm.length > 0) && (
+          {hasSpeaker && (product.status !== 'current' || product.toConfirm.length > 0) && (
             <div className="note">
               {product.status !== 'current' && <p>{statusNames[product.status]}.</p>}
               {product.toConfirm.map((item) => <p key={item}>To confirm: {item}.</p>)}
@@ -244,8 +247,8 @@ export function ExpertScreen(props: ScreenProps) {
               People sit along the walls
             </label>
           </div>
-          <RoomPlan config={config} results={results} showSpeakers showCoverage={config.showCoverage} showMeasurements />
-          <dl className="details">
+          <RoomPlan config={config} results={results} showSpeakers={hasSpeaker} showCoverage={config.showCoverage} showMeasurements />
+          {hasSpeaker && <><dl className="details">
             <dt>Quantity</dt><dd>{results.quantity}</dd>
             {describeRows(results, config).map(([label, value]) => <Fragment key={label}><dt>{label}</dt><dd>{value}</dd></Fragment>)}
             <dt>At the walls</dt><dd>{describeWalls(results.wallDropDb)}</dd>
@@ -256,7 +259,7 @@ export function ExpertScreen(props: ScreenProps) {
               : `${results.quantity} × ${selectedOption.watts} W = ${results.transformerLoadWatts} W`}</dd>
             <dt>Amplifier (load plus 20%)</dt><dd>{results.amplifierWatts === null ? 'To be confirmed' : `${results.amplifierWatts} W`}</dd>
           </dl>
-          <p className="muted small">Uses JBL’s DSD 3.9 formulas and corrected speaker data. Not yet validated by JBL engineering. Levels at the walls are estimates.</p>
+          <p className="muted small">Uses JBL’s DSD 3.9 formulas and corrected speaker data. Not yet validated by JBL engineering. Levels at the walls are estimates.</p></>}
         </section>
       </div>
     </main>
