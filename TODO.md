@@ -27,7 +27,7 @@ Items are grouped by what they are waiting on, with the most important first. Si
   - Close calls: the Control 414C/T Micro (69 Hz) qualifies for foreground music, the Control 426C/T (72 Hz) misses it, and the Control 416C/T (61 Hz) misses high-energy.
   - Foreground and high-energy matter most. Moving the background limit 10 Hz either way did not change any simulated suggestion.
   - Lowering the high-energy limit to 50 Hz would rule out every pendant speaker.
-  - Needs: an answer from engineering (question 10 in the team's DSD v3.9 known issues doc).
+  - Needs: an answer from engineering.
 - [ ] **Get the open data questions answered.** Ten models have them, listed as `toConfirm` in `dsd-app/src/data/products.json`.
   - Ask about coverage angles first. They keep five models out of suggestions: Control 412C/T, LCT 81 C/T, Control 412C/T-VA, Control 414C/T-VA and Control 416C/T-VA.
 - [ ] **Ask whether DSD 3.9's wall spacing was deliberate.** The new tool keeps it as the default.
@@ -38,6 +38,34 @@ Items are grouped by what they are waiting on, with the most important first. Si
   - The same simple model suggests it could be 1 to 2 dB optimistic at edge to edge, which the tool uses for paging, and more at wider spacings.
 - [ ] **Have the calculations validated**, then remove the "not yet validated" notes.
 - [ ] **Validate the wall-level estimate separately.** DSD 3.9 has no equivalent, so comparing rooms with it cannot check this.
+
+## Known issues in DSD 3.9
+
+Problems found in the original program while building this tool. Items marked "open" still need an answer from JBL engineering.
+
+### Speaker data
+
+The first three are worked out from its results, since DSD 3.9 does not show the data it uses. This tool uses corrected figures for them. See [the comparison](./DSD-3.9-COMPARISON.md).
+
+- **LCT 81 C/T:** appears to use a sensitivity of 97 dB instead of 96 dB, so levels read 1 dB high.
+- **CSS8004, 1.3 W tap:** appears to use 0.7 W, so levels read 2.7 dB low.
+- **Control 226C/T, 68 W tap:** appears to use 60 W, so levels read 0.5 dB low.
+- **Low-impedance power (open):** differs from the published 100-hour rating on four models.
+  - Control 226C/T and Control 227C: 150 W, published 100 W.
+  - Control 321C: 150 W, published 200 W.
+  - Control 64P/T: 50 W, published 40 W.
+- **Control 24CT Micro, top tap (open):** 8 W, but the product page says 9 W.
+- **LCT 81 C/T, coverage angle (open):** uses the CSS8018's figure, though their published coverage differs (100° and 110°).
+- **Missing models:** the Control 412C/T-VA, 414C/T-VA and 416C/T-VA are not in DSD 3.9.
+
+### Layout and levels
+
+- **Room shape:** a room cannot be wider than it is long. This tool accepts either.
+- **Wall spacing (open):** any leftover distance ends up at the walls. This may be deliberate.
+- **Hexagonal level variation (open):** rated less even than square at every density except maximum overlap, which looks backwards.
+- **Average level (open):** may read high from edge to edge outward.
+
+The last three are explained under "Waiting on JBL engineering".
 
 ## Waiting on something else
 
