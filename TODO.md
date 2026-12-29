@@ -2,9 +2,9 @@
 
 Ideas and open work for the JBL Distributed System Design tool. Tick items off or add new ones as we go.
 
-Items are grouped by what they are waiting on, with the most important first. Simulation figures come from 100 room sizes and heights for each application and mounting type, run on December 28, 2026.
+Items are grouped by what they need, with the most important first. Simulation figures come from 100 room sizes and heights for each application and mounting type, run on December 28, 2026.
 
-## Waiting on us
+## Needs our input
 
 - [ ] **Favor certain models for each application.** Today the tool suggests the model that needs the fewest speakers, then the least power. That favors small, wide speakers such as the Control 414C/T Micro.
   - In simulated ceiling rooms, the Micro was suggested in 100 of 100 for background music, 99 for speech and 53 for foreground music.
@@ -20,15 +20,17 @@ Items are grouped by what they are waiting on, with the most important first. Si
   - The tool would still not recommend it automatically, because splitting 8 ohm speakers across amplifier channels needs an audio designer.
   - Suggested wording: "The Control 68HP can reach this level if it connects directly to the amplifier. Ask an audio designer about that option."
 
-## Waiting on JBL engineering
+## Requires verification from JBL engineering
+
+None of these have been raised with engineering yet.
 
 - [ ] **Confirm the bass limits** for suggested speakers: 100 Hz for background music, 70 Hz for foreground, 60 Hz for high-energy.
   - These are placeholders, not JBL figures. They decide which models are suggested, and live in `dsd-app/src/data/useCases.ts`.
   - Close calls: the Control 414C/T Micro (69 Hz) qualifies for foreground music, the Control 426C/T (72 Hz) misses it, and the Control 416C/T (61 Hz) misses high-energy.
   - Foreground and high-energy matter most. Moving the background limit 10 Hz either way did not change any simulated suggestion.
   - Lowering the high-energy limit to 50 Hz would rule out every pendant speaker.
-  - Needs: an answer from engineering.
-- [ ] **Get the open data questions answered.** Ten models have them, listed as `toConfirm` in `dsd-app/src/data/products.json`.
+  - Needs: verification from engineering.
+- [ ] **Verify the open data questions.** Ten models have them, listed as `toConfirm` in `dsd-app/src/data/products.json`.
   - Ask about coverage angles first. They keep five models out of suggestions: Control 412C/T, LCT 81 C/T, Control 412C/T-VA, Control 414C/T-VA and Control 416C/T-VA.
 - [ ] **Ask whether DSD 3.9's wall spacing was deliberate.** The new tool keeps it as the default.
 - [ ] **Ask why hexagonal layouts are rated less even than square ones.** At edge to edge and wider spacings, DSD 3.9 gives hexagonal layouts more level variation: 5.4 dB against 4.35 dB at edge to edge.
@@ -41,7 +43,7 @@ Items are grouped by what they are waiting on, with the most important first. Si
 
 ## Known issues in DSD 3.9
 
-Problems found in the original program while building this tool. Items marked "open" still need an answer from JBL engineering.
+Problems found in the original program while building this tool. Items marked "open" require verification from JBL engineering, and have not been raised with them yet.
 
 ### Speaker data
 
@@ -65,9 +67,9 @@ The first three are worked out from its results, since DSD 3.9 does not show the
 - **Hexagonal level variation (open):** rated less even than square at every density except maximum overlap, which looks backwards.
 - **Average level (open):** may read high from edge to edge outward.
 
-The last three are explained under "Waiting on JBL engineering".
+The last three are explained under "Requires verification from JBL engineering".
 
-## Waiting on something else
+## Needs another source
 
 - [ ] **Confirm the speaker list** against an approved JBL catalog. Models, taps, category and availability were checked against jblpro.com on December 26, 2026.
 
