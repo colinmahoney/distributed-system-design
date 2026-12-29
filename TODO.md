@@ -18,7 +18,6 @@ Items are grouped by what they need, with the most important first. Simulation f
 
 ### To decide
 
-- [ ] **"Open the workspace" after pressing the logo:** should it also start a new design? Today it reopens the current one, which is the only way back to a design after pressing the logo.
 - [ ] **Control 68HP at 8 ohms:** should the "no speaker fits" message name it? For high-energy music, 21 of 100 simulated pendant rooms get no recommendation. In 17 of them the 68HP reaches 95 dB, but only on its 8 ohm connection. No other suggestable pendant model does.
   - In those 17 rooms its 68 W tap falls 1.2 to 2.5 dB short. In 16 of them the speakers hang at 20 ft, and in the other at 15 ft.
   - The tool would still not recommend it automatically, because splitting 8 ohm speakers across amplifier channels needs an audio designer.
@@ -85,6 +84,7 @@ Not goals for the tool today.
 
 ## Done
 
+- [x] **Decide what "Open the workspace" does after pressing the logo.** Decided on December 28, 2026: it keeps the current design, so there is a way back after pressing the logo by accident.
 - [x] **Start over when a new design is started.** "Describe my room" now opens step 1 with the defaults restored. Switching between Guided and Expert still keeps the design.
 - [x] **Replace the stand-in application filter** in the expert model list. It now uses the same checks as the recommendation, with no upper limit on level.
 - [x] **Use real sensitivity and coverage figures for each model.** Taken from DSD 3.9 and corrected against jblpro.com.
