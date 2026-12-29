@@ -4,8 +4,18 @@ Ideas and open work for the JBL Distributed System Design tool. Tick items off o
 
 Items are grouped by what they need, with the most important first. Simulation figures come from 100 room sizes and heights for each application and mounting type, run on December 28, 2026.
 
+## Ready to fix
+
+- [ ] **Start over when a new design is started.** Pressing the JBL logo and then "Describe my room" opens the last step used, with the previous design still filled in. It should open step 1 with the defaults restored.
+  - Cause: the logo only returns to the start screen. The step and the design are kept in `dsd-app/src/App.tsx` and never reset.
+  - Switching between Guided and Expert in the header should still keep the design.
+  - Check "Open the workspace" too, since it also keeps the previous design.
+
 ## Needs our input
 
+- [ ] **Add the subwoofer utility.** This tool has nothing for subwoofers yet.
+  - Needs: what the utility should do, what it asks for and what it reports, starting from the one in the existing app.
+  - Then decide where it belongs: Guided, Expert, or a separate tool.
 - [ ] **Favor certain models for each application.** Today the tool suggests the model that needs the fewest speakers, then the least power. That favors small, wide speakers such as the Control 414C/T Micro.
   - In simulated ceiling rooms, the Micro was suggested in 100 of 100 for background music, 99 for speech and 53 for foreground music.
   - Needs: a list of preferred models for each application, each marked as lower cost or higher quality.
