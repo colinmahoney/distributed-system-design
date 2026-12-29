@@ -60,6 +60,11 @@ function App() {
 
   const chooseRoute = (next: Route) => {
     writeStored(ROUTE_KEY, remember ? next : null)
+    if (next === 'guided') {
+      // "Describe my room" starts a new design. The Guided / Expert switch in the header keeps the current one.
+      setGuidedStep(0)
+      setConfig(createInitialConfig())
+    }
     setRoute(next)
   }
 
