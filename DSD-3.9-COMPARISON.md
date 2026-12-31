@@ -1,8 +1,8 @@
 # Comparison with DSD 3.9
 
-On December 28, 2026, 22 designs were run in the installed copy of DSD 3.9.0 and compared with this tool.
+On December 28, 2026, 22 designs were run in the installed copy of DSD 3.9.0 and compared with this tool. Four more, T23 to T26, were run on December 31.
 
-**Result: 19 match, 3 differ as expected, and none are unexplained.**
+**Result: 23 match, 3 differ as expected, and none are unexplained.**
 
 This shows that the tool reproduces DSD 3.9. It does not show that DSD 3.9 is acoustically right, which JBL engineering still needs to validate.
 
@@ -55,10 +55,14 @@ Rooms are length × width × speaker height in feet. Listeners are at 4 ft in ev
 | T20 | Control 226C/T, 68 W | 38 × 30 × 12 | Square, minimum overlap | 9 | 98.1 | 3.8 | 7.8 | Level differs, as expected |
 | T21 | Control 416C/T, 15 W | 50 × 32 × 10 | Hexagonal, minimum overlap | 20 | 92.9 | 2.8 | 2.2 | Match |
 | T22 | Control 418C/T, 15 W | 24 × 24 × 9 | Square, minimum overlap | 16 | 98.1 | 3.1 | 3.1 | Match |
+| T23 | Control 414C/T, 3.2 W | 90 × 60 × 14 | Square, edge to edge | 12 | 78.0 | 9.3 | 13.9 | Match |
+| T24 | Control 424C/T, 3.7 W | 90 × 60 × 14 | Square, edge to edge | 8 | 77.7 | 17.9 | 8.6 | Match |
+| T25 | Control 445C/T, 7.5 W | 90 × 60 × 14 | Square, edge to edge | 6 | 83.7 | 16.7 | 18.5 | Match |
+| T26 | Control 414C/T Micro, 0.6 W | 90 × 60 × 14 | Square, edge to edge | 6 | 70.8 | 14.6 | 14.2 | Match |
 
 ## Level variation, spacing and amplifier power
 
-These come from the saved reports for T02, T04, T05, T06, T11 to T15, T17 and T22. All match. DSD 3.9 gives one level variation figure for each layout and density, whatever the room or speaker.
+These come from the saved reports for T02, T04, T05, T06, T11 to T15, T17 and T22 to T26. All match. DSD 3.9 gives one level variation figure for each layout and density, whatever the room or speaker.
 
 | Density | Square (dB) | Hexagonal (dB) |
 |---|---|---|
