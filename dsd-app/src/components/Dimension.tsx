@@ -8,6 +8,8 @@ function MetersInput({ toMeters, onChange, ...input }: {
   label: string
   value: string
   step: string
+  min?: number
+  max?: number
   toMeters: (entered: number) => number
   onChange: (meters: number) => void
 }) {
@@ -30,11 +32,11 @@ export function Dimension({ units, label, value, onChange }: {
       <span className="field-label">{label}</span>
       {units === 'imperial' ? (
         <div className="dimension-inputs">
-          <MetersInput label={`${label} feet`} value={String(feet)} step="1"
+          <MetersInput label={`${label} feet`} value={String(feet)} step="1" min={0} max={492}
             toMeters={(entered) => entered < 0 ? NaN : feetInchesToMeters(entered, inches)} onChange={onChange} />
           <span>ft</span>
-          <MetersInput label={`${label} inches`} value={String(inches)} step="any"
-            toMeters={(entered) => feetInchesToMeters(feet, entered)} onChange={onChange} />
+          <MetersInput label={`${label} inches`} value={String(inches)} step="1" min={0} max={11}
+            toMeters={(entered) => !Number.isInteger(entered) || entered < 0 || entered > 11 ? NaN : feetInchesToMeters(feet, entered)} onChange={onChange} />
           <span>in</span>
         </div>
       ) : (

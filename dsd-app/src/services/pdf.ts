@@ -58,8 +58,8 @@ export function exportPdf(
   pdf.text(`${heightLabel}: ${distance(config.category === 'ceiling' ? config.room.ceilingHeightMeters : config.room.pendantHeightMeters)}`, margin + 12, y + 56)
   const useLine = isGuided
     ? config.customTargetDb === null
-      ? `Use: ${useCase.plainName} (${useCase.loudnessCue})`
-      : `Use: ${useCase.plainName} (custom loudness target: ${results.targetSplDb} dB SPL)`
+      ? `Use: ${useCase.plainName} (${useCase.loudnessCue}, ${useCase.coverageCue.toLowerCase()})`
+      : `Use: ${useCase.plainName} (custom loudness target: ${results.targetSplDb} dB SPL, ${useCase.coverageCue.toLowerCase()})`
     : `Application: ${useCase.name} (${results.targetSplDb} dB SPL ${config.customTargetDb === null ? 'target' : 'custom target'})`
   pdf.text(useLine, margin + 12, y + 74)
   y += 104

@@ -16,8 +16,8 @@ const ceilings: { category: LoudspeakerCategory; name: string; detail: string }[
   { category: 'pendant', name: 'Open or very high ceiling', detail: 'Exposed beams or concrete. Speakers hang down.' },
 ]
 const seating: { peopleAlongWalls: boolean; name: string; detail: string }[] = [
-  { peopleAlongWalls: false, name: 'Mostly in the middle', detail: 'Lobbies, open offices, walkways around the edge. Sound is most even in the middle, and the walls can be a little quieter.' },
-  { peopleAlongWalls: true, name: 'Along the walls too', detail: 'Booths, wall seating, or displays near the walls. Moves speakers closer to the walls where that helps.' },
+  { peopleAlongWalls: false, name: 'Mostly in the middle', detail: 'Conference rooms, lobbies, open offices. Sound is most even in the middle, and the edges can be a little quieter.' },
+  { peopleAlongWalls: true, name: 'Along the walls too', detail: 'Retail spaces, restaurant booths, perimeter seating. Moves speakers closer to the walls where that helps.' },
 ]
 
 // The loudness bars run from 60 to 115 dB, which spans every target and nearly every tap.
@@ -201,7 +201,10 @@ export function GuidedScreen({ step, onStepChange, ...props }: ScreenProps & { s
                   <button key={item.id} type="button" className="option" aria-pressed={item.id === config.useCaseId}
                     onClick={() => updateRequirements({ useCaseId: item.id, customTargetDb: null, customDensity: null })}>
                     <span><strong>{item.plainName}</strong><span className="muted">{item.examples}</span></span>
-                    <span className="muted">{item.loudnessCue}</span>
+                    <span className="option-meta">
+                      <span>{item.loudnessCue}</span>
+                      <span className="muted small">{item.coverageCue}</span>
+                    </span>
                   </button>
                 ))}
               </div>
