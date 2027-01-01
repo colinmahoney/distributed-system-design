@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { feetInchesToMeters, formatMetersAsImperial, metersToFeetInches } from './units'
+import { describeWalls, feetInchesToMeters, formatMetersAsImperial, metersToFeetInches } from './units'
 
 describe('unit conversion', () => {
   it('converts feet and inches to meters and back', () => {
@@ -23,5 +23,21 @@ describe('unit conversion', () => {
     const meters = feetInchesToMeters(8, 0)
     expect(metersToFeetInches(meters)).toEqual({ feet: 8, inches: 0 })
     expect(formatMetersAsImperial(meters)).toBe('8 ft')
+  })
+})
+
+describe('wall description', () => {
+  it('uses plain perception language in guided mode without dB', () => {
+    expect(describeWalls(null, 'guided')).toBe('Not estimated for a room this large')
+    expect(describeWalls(0.2, 'guided')).toBe('About the same volume as the middle')
+    expect(describeWalls(1.8, 'guided')).toBe('Nearly the same volume as the middle')
+    expect(describeWalls(3.5, 'guided')).toBe('A little quieter than the middle')
+    expect(describeWalls(5.2, 'guided')).toBe('Noticeably quieter than the middle')
+  })
+
+  it('uses numeric roll-off language in expert mode', () => {
+    expect(describeWalls(null, 'expert')).toBe('N/A (exceeds layout estimate limit)')
+    expect(describeWalls(0.02, 'expert')).toBe('0.0 dB (even with center)')
+    expect(describeWalls(2.04, 'expert')).toBe('−2.0 dB vs. center')
   })
 })

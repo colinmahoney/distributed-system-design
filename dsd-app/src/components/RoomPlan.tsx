@@ -24,7 +24,7 @@ export function RoomPlan({ config, results, showSpeakers, showCoverage, showMeas
   const { measurements, extension } = placeMeasurements(results, scale, config.units)
 
   return (
-    <svg viewBox={`0 ${roomY - 50} ${diagramWidth} ${roomHeight + 60}`} role="img" aria-label={showSpeakers ? 'Top-down room loudspeaker layout' : 'Top-down room outline'}>
+    <svg viewBox={`0 ${roomY - 56} ${diagramWidth} ${roomHeight + 66}`} role="img" aria-label={showSpeakers ? 'Top-down room loudspeaker layout' : 'Top-down room outline'}>
       <rect x={roomX} y={roomY} width={roomWidth} height={roomHeight} fill="#fff" />
       <clipPath id={clipId}><rect x={roomX} y={roomY} width={roomWidth} height={roomHeight} /></clipPath>
       <g clipPath={`url(#${clipId})`}>
@@ -69,10 +69,10 @@ export function RoomPlan({ config, results, showSpeakers, showCoverage, showMeas
           })}
         </g>
       )}
-      <line x1={roomX} y1={roomY - 24} x2={roomX + roomWidth} y2={roomY - 24} stroke="#777" strokeWidth="1" />
-      <line x1={roomX} y1={roomY - 31} x2={roomX} y2={roomY - 17} stroke="#777" />
-      <line x1={roomX + roomWidth} y1={roomY - 31} x2={roomX + roomWidth} y2={roomY - 17} stroke="#777" />
-      <text x={roomX + roomWidth / 2} y={roomY - 32} textAnchor="middle" className="dimension-label">
+      <line x1={roomX} y1={roomY - 30} x2={roomX + roomWidth} y2={roomY - 30} stroke="#777" strokeWidth="1" />
+      <line x1={roomX} y1={roomY - 37} x2={roomX} y2={roomY - 23} stroke="#777" />
+      <line x1={roomX + roomWidth} y1={roomY - 37} x2={roomX + roomWidth} y2={roomY - 23} stroke="#777" />
+      <text x={roomX + roomWidth / 2} y={roomY - 38} textAnchor="middle" className="dimension-label">
         {formatDistance(config.room.widthMeters, config.units)}
       </text>
       <line x1={roomX - 24} y1={roomY} x2={roomX - 24} y2={roomY + roomHeight} stroke="#777" strokeWidth="1" />

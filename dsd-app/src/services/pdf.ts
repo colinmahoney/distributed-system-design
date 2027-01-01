@@ -1,17 +1,27 @@
 import { jsPDF } from 'jspdf'
 import type { CalculationResults, DesignConfiguration, Loudspeaker, UseCase } from '../types'
-import { describeWalls, formatDistance, formatRounded } from '../utils/units'
+import { describeWalls, formatConnectionDisplay, formatDistance, formatRounded } from '../utils/units'
 import { getConnectionOption, getDensity } from './calculations'
 import { densityNames } from './layout'
 import { describeRows, placeMeasurements } from './measurements'
 import { describeAmplifier, directAmplifierNote } from './power'
+
+/** Converts Unicode symbols unsupported by jsPDF's built-in Helvetica font into clean ASCII equivalents. */
+const toPdfAscii = (text: string) => text
+  .replace(/×/g, 'x')
+  .replace(/−/g, '-')
+  .replace(/Ω/g, 'ohms')
+  .replace(/±/g, '+/-')
+  .replace(/–/g, '-')
 
 export function exportPdf(
   config: DesignConfiguration,
   results: CalculationResults,
   product: Loudspeaker,
   useCase: UseCase,
+  mode: 'guided' | 'expert' = 'expert',
 ) {
+  const isGuided = mode === 'guided'
   const distance = (meters: number) => formatDistance(meters, config.units)
   const pdf = new jsPDF({ unit: 'pt', format: 'letter', orientation: 'portrait' })
   const pageWidth = 612
@@ -38,39 +48,54 @@ export function exportPdf(
   pdf.roundedRect(margin, y, pageWidth - margin * 2, 84, 4, 4, 'F')
   pdf.setFont('helvetica', 'bold')
   pdf.setFontSize(10)
-  pdf.text('ROOM & APPLICATION', margin + 12, y + 18)
+  pdf.text(isGuided ? 'ROOM & USE' : 'ROOM & APPLICATION', margin + 12, y + 18)
   pdf.setFont('helvetica', 'normal')
   pdf.setFontSize(9)
   pdf.text(`Dimensions: ${distance(config.room.lengthMeters)} x ${distance(config.room.widthMeters)}`, margin + 12, y + 38)
-  pdf.text(`Mounting height: ${distance(config.category === 'ceiling' ? config.room.ceilingHeightMeters : config.room.pendantHeightMeters)}`, margin + 12, y + 56)
-  pdf.text(`Use case: ${useCase.name} (${results.targetSplDb} dB ${config.customTargetDb === null ? 'target' : 'custom target'})`, margin + 12, y + 74)
+  const heightLabel = config.category === 'ceiling'
+    ? 'Ceiling height'
+    : isGuided ? 'Speaker height' : 'Suspension height'
+  pdf.text(`${heightLabel}: ${distance(config.category === 'ceiling' ? config.room.ceilingHeightMeters : config.room.pendantHeightMeters)}`, margin + 12, y + 56)
+  const useLine = isGuided
+    ? config.customTargetDb === null
+      ? `Use: ${useCase.plainName} (${useCase.loudnessCue})`
+      : `Use: ${useCase.plainName} (custom loudness target: ${results.targetSplDb} dB SPL)`
+    : `Application: ${useCase.name} (${results.targetSplDb} dB SPL ${config.customTargetDb === null ? 'target' : 'custom target'})`
+  pdf.text(useLine, margin + 12, y + 74)
   y += 104
 
+  const option = getConnectionOption(product, config.connectionOption)
   pdf.setFont('helvetica', 'bold')
-  pdf.text('CONFIGURATION', margin, y)
+  pdf.text(isGuided ? 'YOUR SYSTEM' : 'CONFIGURATION', margin, y)
   y += 18
   pdf.setFont('helvetica', 'normal')
-  pdf.text(`Model: ${product.model}${config.manualModelOverride ? ' (manual override)' : ''}`, margin, y)
+  pdf.text(`Model: ${product.model}${config.manualModelOverride ? (isGuided ? ' (selected manually)' : ' (manual override)') : ''}`, margin, y)
   y += 16
-  pdf.text(`Tap / impedance: ${config.connectionOption}${config.manualConnectionOverride ? ' (manual override)' : ''}`, margin, y)
+  pdf.text(`${isGuided ? 'Installer setting' : 'Tap / Low-Z'}: ${toPdfAscii(formatConnectionDisplay(option, mode))}${config.manualConnectionOverride ? (isGuided ? ' (selected manually)' : ' (manual override)') : ''}`, margin, y)
   y += 16
-  pdf.text(`Quantity: ${results.quantity}`, margin, y)
-  pdf.text(`Layout: ${config.arrangement}, ${densityNames[getDensity(config)].toLowerCase().replace('×', 'x')}`, margin + 270, y)
+  pdf.text(`${isGuided ? 'Speakers' : 'Qty'}: ${results.quantity}`, margin, y)
+  pdf.text(toPdfAscii(`${isGuided ? 'Layout' : 'Grid'}: ${config.arrangement}, ${densityNames[getDensity(config)].toLowerCase()}`), margin + 270, y)
   y += 16
-  pdf.text(`Placement: ${config.peopleAlongWalls ? 'adjusted for people along the walls' : 'standard'}`, margin, y)
+  pdf.text(
+    isGuided
+      ? `Seating: ${config.peopleAlongWalls ? 'along the walls too' : 'mostly in the middle'}`
+      : `Coverage mode: ${config.peopleAlongWalls ? 'perimeter coverage' : 'standard'}`,
+    margin,
+    y,
+  )
 
   // Installation measurements, beside a plan that carries the same labels where they fit
   y += 30
   pdf.setFont('helvetica', 'bold')
   pdf.setFontSize(10)
-  pdf.text('INSTALLATION MEASUREMENTS', margin, y)
+  pdf.text(isGuided ? 'SPEAKER PLACEMENT MEASUREMENTS' : 'INSTALLATION MEASUREMENTS', margin, y)
   pdf.setFontSize(9)
-  describeRows(results, config).forEach(([label, value], index) => {
+  describeRows(results, config, mode).forEach(([label, value], index) => {
     const lineY = y + 20 + index * 17
     pdf.setFont('helvetica', 'normal')
-    pdf.text(label, margin, lineY)
+    pdf.text(toPdfAscii(label), margin, lineY)
     pdf.setFont('helvetica', 'bold')
-    pdf.text(value.replace('×', 'x'), margin + 190, lineY, { align: 'right' })
+    pdf.text(toPdfAscii(value), margin + 195, lineY, { align: 'right' })
   })
 
   // The plan is laid out in the same units as the one on screen, then reduced to fit the page.
@@ -126,36 +151,58 @@ export function exportPdf(
   pdf.setTextColor(31, 31, 31)
   pdf.setFontSize(10)
   pdf.setFont('helvetica', 'bold')
-  pdf.text('ACOUSTIC RESULTS & POWER (NOT YET VALIDATED)', margin, y)
+  pdf.text(isGuided ? 'INSTALLER SUMMARY & POWER' : 'ACOUSTIC RESULTS & POWER', margin, y)
   y += 18
   pdf.setFont('helvetica', 'normal')
-  pdf.text(`Target SPL: ${results.targetSplDb} dB`, margin, y)
-  pdf.text(`Estimated SPL: ${results.estimatedSplDb} dB`, margin + 150, y)
-  pdf.text(`Difference: ${results.differenceDb >= 0 ? '+' : ''}${results.differenceDb} dB`, margin + 300, y)
-  y += 16
-  pdf.text(`At the walls (estimate): ${describeWalls(results.wallDropDb)}`, margin, y)
-  pdf.text(`Coverage radius: ${formatRounded(results.coverageRadiusMeters, config.units)}`, margin + 300, y)
-  y += 16
-  pdf.text(`Level variation: ${results.levelVariationDb.toFixed(1)} dB`, margin, y)
-  y += 16
-  pdf.text(`Total transformer load: ${results.transformerLoadWatts === null
-    ? 'Not applicable (direct input)'
-    : `${results.quantity} x ${config.connectionOption} = ${results.transformerLoadWatts} W`}`, margin, y)
-  y += 16
-  const option = getConnectionOption(product, config.connectionOption)
-  const amplifier = describeAmplifier(results, option)
-  pdf.text(`${amplifier.label}: ${amplifier.value.replace('×', 'x')}`, margin, y)
-  if (option.kind === 'direct') {
-    y += 14
-    pdf.setFontSize(9)
-    pdf.text(directAmplifierNote(product), margin, y)
+  const amplifier = describeAmplifier(results, option, mode)
+  if (isGuided) {
+    pdf.text(`Near the walls (estimate): ${toPdfAscii(describeWalls(results.wallDropDb, 'guided'))}`, margin, y)
+    y += 16
+    pdf.text(`Share with your installer: ${results.quantity} x ${product.model}, ${option.kind === 'transformer' ? `set to ${option.label}` : option.label}`, margin, y)
+    y += 16
+    if (results.transformerLoadWatts !== null) {
+      pdf.text(`Total power load: ${results.quantity} x ${option.watts} W = ${results.transformerLoadWatts} W`, margin, y)
+      y += 16
+    }
+    pdf.text(toPdfAscii(`${amplifier.label}: ${amplifier.value}`), margin, y)
+    if (option.kind === 'direct') {
+      y += 14
+      pdf.setFontSize(9)
+      pdf.text(directAmplifierNote(product, 'guided'), margin, y)
+    }
+  } else {
+    pdf.text(`Target SPL: ${results.targetSplDb} dB SPL`, margin, y)
+    pdf.text(`Predicted SPL: ${results.estimatedSplDb} dB SPL`, margin + 150, y)
+    pdf.text(`${results.meetsTarget ? 'Headroom' : 'Shortfall'}: ${results.differenceDb >= 0 ? '+' : ''}${results.differenceDb} dB`, margin + 315, y)
+    y += 16
+    pdf.text(`Perimeter roll-off (est.): ${toPdfAscii(describeWalls(results.wallDropDb, 'expert'))}`, margin, y)
+    pdf.text(`-6 dB radius: ${formatRounded(results.coverageRadiusMeters, config.units)}`, margin + 315, y)
+    y += 16
+    pdf.text(toPdfAscii(`SPL variance: ${results.levelVariationDb.toFixed(1)} dB (+/-${(results.levelVariationDb / 2).toFixed(1)} dB)`), margin, y)
+    y += 16
+    pdf.text(`Total 70V/100V load: ${results.transformerLoadWatts === null
+      ? 'N/A (Low-Z)'
+      : `${results.quantity} x ${config.connectionOption} = ${results.transformerLoadWatts} W`}`, margin, y)
+    y += 16
+    pdf.text(toPdfAscii(`${amplifier.label}: ${amplifier.value}`), margin, y)
+    if (option.kind === 'direct') {
+      y += 14
+      pdf.setFontSize(9)
+      pdf.text(directAmplifierNote(product, 'expert'), margin, y)
+    }
   }
 
   pdf.setFillColor(255, 245, 229)
   pdf.roundedRect(margin, 744, pageWidth - margin * 2, 42, 4, 4, 'F')
   pdf.setTextColor(145, 70, 0)
   pdf.setFontSize(8)
-  pdf.text('Uses JBL DSD 3.9 formulas and corrected speaker data. Not yet validated by JBL engineering. Levels at the walls are estimates.', margin + 10, 766)
+  pdf.text(
+    isGuided
+      ? 'Estimates based on JBL speaker design formulas (pending final JBL engineering review). Volume near the walls is an estimate.'
+      : 'Calculated with JBL DSD 3.9 formulas and corrected transducer data. Pending JBL engineering validation. Perimeter roll-off is estimated.',
+    margin + 10,
+    766,
+  )
 
   pdf.save(`${(config.project.name || 'DSD-Design').replace(/[^a-z0-9-_]+/gi, '-')}.pdf`)
 }

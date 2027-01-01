@@ -10,7 +10,7 @@ export function StartScreen({ remember, onRememberChange, onChoose }: {
   return (
     <main className="start-screen">
       <h1>How do you want to start?</h1>
-      <p className="lead muted">Both routes open the same design, so you can switch between Guided and Expert at any point.</p>
+      <p className="lead muted">Plan ceiling or hanging speakers for your space. Both routes open the same design, so you can switch between Guided and Expert at any point.</p>
       <div className="start-choices">
         <section className="start-guided">
           <h2>Help me choose</h2>
@@ -20,8 +20,8 @@ export function StartScreen({ remember, onRememberChange, onChoose }: {
         </section>
         <section className="start-expert">
           <h2>I know what I want</h2>
-          <p className="lead">Go straight to every model and tap on one screen, with the estimated level for each in your room.</p>
-          <p>{getProducts().filter((product) => product.status !== 'discontinued').length} current ceiling and pendant models, plus older ones. Pick the model and tap in one click.</p>
+          <p className="lead">Go straight to every model, transformer tap, and Low-Z option on one screen, with predicted SPL and headroom for your room.</p>
+          <p>{getProducts().filter((product) => product.status !== 'discontinued').length} current ceiling and pendant models, plus legacy and discontinued models. Pick any model and tap in one click.</p>
           <button type="button" className="primary-button" onClick={() => onChoose('expert')}>Open the workspace</button>
         </section>
       </div>

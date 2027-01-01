@@ -233,10 +233,16 @@ describe('results', () => {
     const { results, label, value } = describe('control-68hp')
     expect(results.transformerLoadWatts).toBeNull()
     expect(results.amplifierWatts).toBe(results.quantity * 180)
-    expect(label).toBe('Amplifier (rated power plus 20%)')
-    expect(value).toBe(`${results.quantity} × 150 W + 20% = ${results.quantity * 180} W in total`)
-    expect(directAmplifierNote(getProduct('control-68hp'))).not.toContain('to be confirmed')
-    expect(directAmplifierNote(getProduct('control-226c-t'))).toContain('to be confirmed')
+    expect(label).toBe('Min. amp power (rated + 20% headroom)')
+    expect(value).toBe(`${results.quantity} × 150 W + 20% = ${results.quantity * 180} W total`)
+    expect(describeAmplifier(results, getConnectionOption(getProduct('control-68hp'), '8 ohms direct'), 'guided')).toEqual({
+      label: 'Recommended amplifier power',
+      value: `${results.quantity * 180} W total (${results.quantity} × 150 W plus 20%)`,
+    })
+    expect(directAmplifierNote(getProduct('control-68hp'), 'expert')).toBe('Verify series/parallel wiring and total channel impedance load.')
+    expect(directAmplifierNote(getProduct('control-68hp'), 'guided')).not.toContain('to be confirmed')
+    expect(directAmplifierNote(getProduct('control-226c-t'), 'expert')).toContain('to be confirmed')
+    expect(directAmplifierNote(getProduct('control-226c-t'), 'guided')).toContain('to be confirmed')
   })
 
   it('calculates transformer load and amplifier size', () => {

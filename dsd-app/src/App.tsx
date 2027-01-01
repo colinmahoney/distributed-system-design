@@ -73,6 +73,7 @@ function App() {
     results,
     getProduct(config.productId),
     useCases.find((item) => item.id === config.useCaseId) ?? useCases[0],
+    route ?? 'expert',
   )
   const screenProps = { config, results, update, updateRequirements }
 

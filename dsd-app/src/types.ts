@@ -51,6 +51,8 @@ export interface UseCase {
   name: string
   /** Plain-language wording for the guided route. */
   plainName: string
+  /** Plain-language loudness cue for Guided Step 3. */
+  loudnessCue: string
   examples: string
   /** What goes wrong if the system cannot reach the target. */
   tooQuiet: string

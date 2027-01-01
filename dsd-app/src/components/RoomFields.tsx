@@ -23,16 +23,19 @@ export function RoomFields({ config, update, updateRequirements }: FieldProps) {
 /** Ear height, which sets how far the sound travels. */
 export function ListenerField({ config, updateRequirements }: Omit<FieldProps, 'update'>) {
   return (
-    <Dimension units={config.units} label="Listener height" value={config.room.listenerHeightMeters}
+    <Dimension units={config.units} label="Ear height" value={config.room.listenerHeightMeters}
       onChange={(listenerHeightMeters) => updateRequirements({ room: { ...config.room, listenerHeightMeters } })} />
   )
 }
 
 /** Asks for the ceiling height, or for the speakers' own height when they hang below it. */
-export function HeightField({ config, updateRequirements }: Omit<FieldProps, 'update'>) {
+export function HeightField({ config, updateRequirements, mode = 'guided' }: Omit<FieldProps, 'update'> & { mode?: 'guided' | 'expert' }) {
   const heightKey = config.category === 'ceiling' ? 'ceilingHeightMeters' : 'pendantHeightMeters'
+  const label = config.category === 'ceiling'
+    ? 'Ceiling height'
+    : mode === 'expert' ? 'Suspension height' : 'Speaker height'
   return (
-    <Dimension key={heightKey} units={config.units} label={config.category === 'ceiling' ? 'Ceiling height' : 'Speaker height'}
+    <Dimension key={heightKey} units={config.units} label={label}
       value={config.room[heightKey]} onChange={(meters) => updateRequirements({ room: { ...config.room, [heightKey]: meters } })} />
   )
 }
