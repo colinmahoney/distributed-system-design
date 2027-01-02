@@ -4,7 +4,7 @@ import { NoFit } from '../components/NoFit'
 import { RoomPlan } from '../components/RoomPlan'
 import type { ScreenProps } from '../components/screenProps'
 import { useCases } from '../data/useCases'
-import { applyRecommendation, createSplEstimator, getConnectionOption, getProduct } from '../services/calculations'
+import { applyRecommendation, createSplEstimator, getConnectionOption, getProduct, isCustomPreset } from '../services/calculations'
 import { describeRows } from '../services/measurements'
 import { directAmplifierNote } from '../services/power'
 import type { LoudspeakerCategory, LoudspeakerConnectionOption, UseCase } from '../types'
@@ -54,11 +54,12 @@ function SystemStep({ config, results, update }: Omit<ScreenProps, 'updateRequir
   const product = getProduct(config.productId)
   const option = getConnectionOption(product, config.connectionOption)
   const useCase = useCases.find((item) => item.id === config.useCaseId) ?? useCases[0]
+  const customActive = isCustomPreset(config)
   if (!results.hasSpeaker) {
     return (
       <>
         <h1>We don’t have a speaker to suggest</h1>
-        <NoFit results={results} category={config.category} useCase={useCase} mode="guided" />
+        <NoFit results={results} category={config.category} useCase={useCase} mode="guided" isCustom={customActive} />
       </>
     )
   }
@@ -80,7 +81,7 @@ function SystemStep({ config, results, update }: Omit<ScreenProps, 'updateRequir
   return (
     <>
       <h1>{results.quantity} × {product.model}</h1>
-      {results.recommendation === null && <NoFit results={results} category={config.category} useCase={useCase} mode="guided" />}
+      {results.recommendation === null && <NoFit results={results} category={config.category} useCase={useCase} mode="guided" isCustom={customActive} />}
       {config.manualModelOverride ? (
         <div className="note">
           <p>You chose this speaker yourself, so it stays when you change your answers.</p>
@@ -88,9 +89,9 @@ function SystemStep({ config, results, update }: Omit<ScreenProps, 'updateRequir
         </div>
       ) : results.recommendation && (
         <p>
-          {config.customTargetDb === null
+          {!customActive
             ? `${results.recommendation.modelsMeetingTarget} current ${categoryLabel} ${results.recommendation.modelsMeetingTarget === 1 ? 'speaker is' : 'speakers are'} loud enough for ${useCase.plainName.toLowerCase()} in a ${dimensions} room. We suggest this one because it uses the fewest speakers and the least power.`
-            : `${results.recommendation.modelsMeetingTarget} current ${categoryLabel} ${results.recommendation.modelsMeetingTarget === 1 ? 'speaker' : 'speakers'} can reach your custom volume target in a ${dimensions} room. We suggest this one because it uses the fewest speakers and the least power.`}
+            : `${results.recommendation.modelsMeetingTarget} current ${categoryLabel} ${results.recommendation.modelsMeetingTarget === 1 ? 'speaker' : 'speakers'} can reach your custom settings in a ${dimensions} room. We suggest this one because it uses the fewest speakers and the least power.`}
         </p>
       )}
       <h2>How loud should it be able to go?</h2>
@@ -147,17 +148,20 @@ function SystemStep({ config, results, update }: Omit<ScreenProps, 'updateRequir
 export function GuidedScreen({ step, onStepChange, ...props }: ScreenProps & { step: number; onStepChange: (step: number) => void }) {
   const { config, results, update, updateRequirements } = props
   const useCase = useCases.find((item) => item.id === config.useCaseId) ?? useCases[0]
+  const customActive = isCustomPreset(config)
   const lastStep = steps.length - 1
   return (
     <main className="guided-screen">
       <nav className="steps" aria-label="Steps">
         {steps.map((label, index) => (
-          <button key={label} type="button"
-            className={index === lastStep ? 'step-summary' : undefined}
-            aria-current={index === step ? 'step' : undefined}
-            onClick={() => onStepChange(index)}>
-            {index === lastStep ? label : `${index + 1}. ${label}`}
-          </button>
+          <Fragment key={label}>
+            {index === lastStep && <span className="step-divider" aria-hidden="true" />}
+            <button type="button"
+              aria-current={index === step ? 'step' : undefined}
+              onClick={() => onStepChange(index)}>
+              {index === lastStep ? label : `${index + 1}. ${label}`}
+            </button>
+          </Fragment>
         ))}
       </nav>
       <div className="guided-body">
@@ -193,13 +197,13 @@ export function GuidedScreen({ step, onStepChange, ...props }: ScreenProps & { s
             <>
               <h1>What will people hear?</h1>
               <p className="muted">This sets how loud the system needs to be, how evenly it covers the room, and how much bass the speakers need.</p>
-              {config.customTargetDb !== null && (
-                <p className="note">This design uses a custom loudness target ({config.customTargetDb} dB SPL) set in Expert. Choosing an option here replaces it.</p>
+              {customActive && (
+                <p className="note">This design uses custom settings from Expert. Choosing an option here replaces them.</p>
               )}
               <div className="option-list">
                 {useCases.map((item) => (
-                  <button key={item.id} type="button" className="option" aria-pressed={item.id === config.useCaseId}
-                    onClick={() => updateRequirements({ useCaseId: item.id, customTargetDb: null, customDensity: null })}>
+                  <button key={item.id} type="button" className="option" aria-pressed={!customActive && item.id === config.useCaseId}
+                    onClick={() => updateRequirements({ useCaseId: item.id, customPreset: false, customTargetDb: null, customDensity: null, customBassLimitHz: undefined })}>
                     <span><strong>{item.plainName}</strong><span className="muted">{item.examples}</span></span>
                     <span className="option-meta">
                       <span>{item.loudnessCue}</span>

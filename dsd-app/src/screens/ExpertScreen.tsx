@@ -6,7 +6,7 @@ import { RoomPlan } from '../components/RoomPlan'
 import type { ScreenProps } from '../components/screenProps'
 import { Segmented } from '../components/Segmented'
 import { useCases } from '../data/useCases'
-import { applyRecommendation, createQuantityEstimator, createSplEstimator, getConnectionOption, getDensity, getProduct, getProducts, getSuitedProducts, searchProducts } from '../services/calculations'
+import { applyRecommendation, createQuantityEstimator, createSplEstimator, getBassLimitHz, getConnectionOption, getDensity, getProduct, getProducts, getSuitedProducts, isCustomPreset, searchProducts } from '../services/calculations'
 import { densityNames } from '../services/layout'
 import { describeRows } from '../services/measurements'
 import { describeAmplifier, directAmplifierNote } from '../services/power'
@@ -21,6 +21,14 @@ const MAX_TARGET_DB = 115
 const SHORT_LIST = 12
 const FAVORITES_KEY = 'dsd-favorite-models'
 const statusNames = { limited: 'Limited availability', discontinued: 'Discontinued' }
+const LF_LIMIT_OPTIONS: { value: string; label: string }[] = [
+  { value: '', label: 'No limit' },
+  { value: '100', label: '≤ 100 Hz' },
+  { value: '80', label: '≤ 80 Hz' },
+  { value: '70', label: '≤ 70 Hz' },
+  { value: '60', label: '≤ 60 Hz' },
+  { value: '50', label: '≤ 50 Hz' },
+]
 
 function readFavorites(): string[] {
   const stored = readStored<unknown>(FAVORITES_KEY, [])
@@ -46,6 +54,15 @@ export function ExpertScreen(props: ScreenProps) {
   const estimateQuantity = createQuantityEstimator(config)
   const differenceFor = (item: Loudspeaker, option: LoudspeakerConnectionOption) => Number((estimateSpl(item, option) - targetSplDb).toFixed(1))
   const useCase = useCases.find((item) => item.id === config.useCaseId) ?? useCases[0]
+  const customActive = isCustomPreset(config)
+  const bassLimitHz = getBassLimitHz(config)
+  const allowAllCommercial = Boolean(config.customPreset) || useCase.id === 'paging'
+  const filterParts = [
+    'Current non-VA',
+    ...(!allowAllCommercial ? ['Control series'] : []),
+    ...(bassLimitHz !== null ? [`LF ≤ ${bassLimitHz} Hz`] : []),
+    `≥ ${targetSplDb} dB SPL`,
+  ]
 
   const allModels = getProducts(config.category)
   const suitedModels = getSuitedProducts(config)
@@ -174,31 +191,78 @@ export function ExpertScreen(props: ScreenProps) {
           <RoomFields {...props} />
           <HeightField {...props} mode="expert" />
           <ListenerField {...props} />
-        </div>
-        <div className="spec-row">
-          <label className="field target-field">
-            <span className="field-label">Application</span>
-            <select value={config.useCaseId} onChange={(event) => updateRequirements({ useCaseId: event.target.value, customTargetDb: null, customDensity: null })}>
-              {useCases.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-            </select>
-          </label>
           <div className="field">
             <span className="field-label">Mounting</span>
             <Segmented label="Mounting" value={config.category}
               onChange={(category) => { if (category !== config.category) { setSearch(''); updateRequirements({ category }) } }}
               options={[{ value: 'ceiling', label: 'Ceiling' }, { value: 'pendant', label: 'Pendant' }]} />
           </div>
-          <div className="field">
-            <span className="field-label">Target SPL</span>
-            <div className="dimension-inputs">
-              <NumberInput label="Target SPL in dB SPL" value={String(targetSplDb)} step="any" min={MIN_TARGET_DB} max={MAX_TARGET_DB}
-                isValid={(entered) => entered >= MIN_TARGET_DB && entered <= MAX_TARGET_DB}
-                onCommit={(entered) => updateRequirements({ customTargetDb: entered === useCase.targetSplDb ? null : Number(entered.toFixed(1)) })} />
-              <span>dB SPL</span>
-              {config.customTargetDb !== null && (
-                <button type="button" className="text-button" onClick={() => updateRequirements({ customTargetDb: null })}>Reset to {useCase.targetSplDb} dB SPL</button>
-              )}
+        </div>
+        <div className="spec-row">
+          <div className="preset-group">
+            <label className="field preset-field">
+              <span className="field-label">Application preset</span>
+              <select value={customActive ? 'custom' : config.useCaseId} onChange={(event) => {
+                const value = event.target.value
+                if (value === 'custom') {
+                  updateRequirements({
+                    customPreset: true,
+                    customTargetDb: targetSplDb,
+                    customDensity: getDensity(config),
+                    customBassLimitHz: bassLimitHz,
+                  })
+                } else {
+                  updateRequirements({
+                    useCaseId: value,
+                    customPreset: false,
+                    customTargetDb: null,
+                    customDensity: null,
+                    customBassLimitHz: undefined,
+                  })
+                }
+              }}>
+                {useCases.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                <option value="custom">Custom</option>
+              </select>
+            </label>
+            <div className="field">
+              <span className="field-label">Target SPL</span>
+              <div className="dimension-inputs">
+                <NumberInput label="Target SPL in dB SPL" value={String(targetSplDb)} step="any" min={MIN_TARGET_DB} max={MAX_TARGET_DB}
+                  disabled={!customActive}
+                  isValid={(entered) => entered >= MIN_TARGET_DB && entered <= MAX_TARGET_DB}
+                  onCommit={(entered) => updateRequirements({ customTargetDb: Number(entered.toFixed(1)) })} />
+                <span>dB SPL</span>
+              </div>
             </div>
+            <label className="field density-field">
+              <span className="field-label">Spacing density</span>
+              <select disabled={!customActive} value={getDensity(config)} onChange={(event) => {
+                updateRequirements({ customDensity: event.target.value as Density })
+              }}>
+                {Object.entries(densityNames).map(([density, name]) => <option key={density} value={density}>{name}</option>)}
+              </select>
+            </label>
+            <label className="field lf-field">
+              <span className="field-label">LF limit (−10 dB)</span>
+              <select disabled={!customActive} value={bassLimitHz === null ? '' : String(bassLimitHz)} onChange={(event) => {
+                const value = event.target.value
+                updateRequirements({ customBassLimitHz: value === '' ? null : Number(value) })
+              }}>
+                {LF_LIMIT_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+              </select>
+            </label>
+          </div>
+          <div className="layout-group">
+            <div className="field">
+              <span className="field-label">Grid</span>
+              <Segmented label="Grid pattern" value={config.arrangement} onChange={(arrangement) => updateRequirements({ arrangement })}
+                options={[{ value: 'square', label: 'Square' }, { value: 'hexagonal', label: 'Hexagonal' }]} />
+            </div>
+            <label className="check-row">
+              <input type="checkbox" checked={config.peopleAlongWalls} onChange={(event) => update({ peopleAlongWalls: event.target.checked })} />
+              Perimeter coverage
+            </label>
           </div>
         </div>
       </div>
@@ -210,24 +274,24 @@ export function ExpertScreen(props: ScreenProps) {
               <input type="search" placeholder="Type a model name" value={search} onChange={(event) => setSearch(event.target.value)} />
             </label>
             <Segmented label="Models to show" value={showAll ? 'all' : 'suited'} onChange={(value) => setShowAll(value === 'all')}
-              options={[{ value: 'suited', label: `Suits ${useCase.name} (${suitedModels.length})` }, { value: 'all', label: `All (${allModels.length})` }]} />
+              options={[{ value: 'suited', label: `${customActive ? 'Matches criteria' : 'Matches preset'} (${suitedModels.length})` }, { value: 'all', label: `All (${allModels.length})` }]} />
           </div>
           <p className="muted">
             {isSearching
               ? `Searching all ${allModels.length} ${config.category} models: ${models.length} found.`
               : showAll
-                ? 'Select a transformer tap or Low-Z input. Values show SPL headroom vs. target; highlighted options meet target SPL.'
-                : 'Current models rated for this application and target SPL (plus active, recommended, and starred models). Highlighted options meet target SPL.'}
+                ? `Showing all ${allModels.length} ${config.category} models (including legacy and VA). Highlighted taps meet ${targetSplDb} dB SPL.`
+                : `Active filter: ${filterParts.join(' · ')} (plus active, recommended, and starred models). Highlighted taps meet target SPL.`}
           </p>
           <div className="model-table" tabIndex={0} role="region" aria-label="Model list">
             {models.length > 0
               ? <table><thead><tr><th scope="col">Model</th><th scope="col">Qty</th><th scope="col">70V/100V tap / Low-Z</th></tr></thead>{groups.map(renderGroup)}</table>
-              : <p className="empty">{isSearching ? `No ${config.category} models match that search.` : `No ${config.category} models suit this design. Choose All to see every model.`}</p>}
+              : <p className="empty">{isSearching ? `No ${config.category} models match that search.` : `No ${config.category} models match this filter. Choose All to see every model.`}</p>}
           </div>
         </section>
         <section className="design-panel" aria-label="Current design">
           {!hasSpeaker && <h1>No speaker to recommend</h1>}
-          {recommendation === null && <NoFit results={results} category={config.category} useCase={useCase} mode="expert" />}
+          {recommendation === null && <NoFit results={results} category={config.category} useCase={useCase} mode="expert" isCustom={customActive} />}
           {hasSpeaker && <><div className="selection">
             <div>
               <h1>{product.model} {isModelOverride && <span className="tag">Override</span>}</h1>
@@ -256,33 +320,11 @@ export function ExpertScreen(props: ScreenProps) {
               {product.toConfirm.map((item) => <p key={item}>To confirm: {item}.</p>)}
             </div>
           )}
-          <div className="plan-controls">
-            <div className="plan-controls-primary">
-              <label className="field density-field">
-                <span className="field-label">Spacing density</span>
-                <select value={getDensity(config)} onChange={(event) => {
-                  const density = event.target.value as Density
-                  updateRequirements({ customDensity: density === useCase.density ? null : density })
-                }}>
-                  {Object.entries(densityNames).map(([density, name]) => <option key={density} value={density}>{name}{density === useCase.density ? ' (default)' : ''}</option>)}
-                </select>
-              </label>
-              <div className="field">
-                <span className="field-label">Grid</span>
-                <Segmented label="Grid pattern" value={config.arrangement} onChange={(arrangement) => updateRequirements({ arrangement })}
-                  options={[{ value: 'square', label: 'Square' }, { value: 'hexagonal', label: 'Hexagonal' }]} />
-              </div>
-            </div>
-            <div className="plan-controls-checks">
-              <label className="check-row">
-                <input type="checkbox" checked={config.showCoverage} onChange={(event) => update({ showCoverage: event.target.checked })} />
-                Show −6 dB coverage
-              </label>
-              <label className="check-row">
-                <input type="checkbox" checked={config.peopleAlongWalls} onChange={(event) => update({ peopleAlongWalls: event.target.checked })} />
-                Perimeter coverage
-              </label>
-            </div>
+          <div className="plan-toolbar">
+            <label className="check-row">
+              <input type="checkbox" checked={config.showCoverage} onChange={(event) => update({ showCoverage: event.target.checked })} />
+              Show −6 dB coverage
+            </label>
           </div>
           <RoomPlan config={config} results={results} showSpeakers={hasSpeaker} showCoverage={config.showCoverage} showMeasurements />
           {hasSpeaker && <><dl className="details">

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { useCases } from '../data/useCases'
 import { METERS_PER_FOOT } from '../utils/units'
-import { applyRecommendation, calculateResults, getConnectionOption, getProduct, getProducts, getRecommendation, getSuggestableProducts, getSuitedProducts, searchProducts } from './calculations'
+import { applyRecommendation, calculateResults, getBassLimitHz, getConnectionOption, getProduct, getProducts, getRecommendation, getSuggestableProducts, getSuitedProducts, isCustomPreset, searchProducts } from './calculations'
 import programResults from './dsd-program-results.json'
 import reference from './dsd-reference.json'
 import { describeAmplifier, directAmplifierNote } from './power'
@@ -220,6 +220,22 @@ describe('recommendations', () => {
   it('keeps a model the user picked, even when nothing is recommended', () => {
     const results = calculateResults({ ...config, customTargetDb: 130, manualModelOverride: true })
     expect(results).toMatchObject({ recommendation: null, hasSpeaker: true, meetsTarget: false })
+  })
+
+  it('detects custom presets and honors customBassLimitHz and commercial series inclusion', () => {
+    expect(isCustomPreset(config)).toBe(false)
+    expect(getBassLimitHz(config)).toBe(100)
+    expect(isCustomPreset({ ...config, customPreset: true })).toBe(true)
+    expect(isCustomPreset({ ...config, customDensity: 'edge' })).toBe(true)
+    expect(isCustomPreset({ ...config, customBassLimitHz: null })).toBe(true)
+
+    const limited80 = { ...config, customPreset: true, customBassLimitHz: 80 }
+    expect(getBassLimitHz(limited80)).toBe(80)
+    expect(getSuggestableProducts(limited80).every((product) => product.lowestFrequencyHz !== null && product.lowestFrequencyHz <= 80)).toBe(true)
+
+    const noLimit = { ...config, customPreset: true, customBassLimitHz: null }
+    expect(getBassLimitHz(noLimit)).toBeNull()
+    expect(getSuggestableProducts(noLimit).some((product) => !product.model.startsWith('Control'))).toBe(true)
   })
 })
 

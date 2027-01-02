@@ -45,6 +45,19 @@ export function getDensity(config: DesignConfiguration): Density {
   return config.customDensity ?? getUseCase(config).density
 }
 
+export function isCustomPreset(config: DesignConfiguration): boolean {
+  return Boolean(
+    config.customPreset
+    || config.customTargetDb !== null
+    || config.customDensity !== null
+    || config.customBassLimitHz !== undefined,
+  )
+}
+
+export function getBassLimitHz(config: DesignConfiguration): number | null {
+  return config.customBassLimitHz !== undefined ? config.customBassLimitHz : getUseCase(config).bassLimitHz
+}
+
 /** Height of the speakers above the listeners. */
 function getDrop(config: DesignConfiguration): number {
   const { ceilingHeightMeters, pendantHeightMeters, listenerHeightMeters } = config.room
@@ -88,11 +101,13 @@ export function createQuantityEstimator(config: DesignConfiguration): (product: 
 /** Models the tool may suggest: sold today, with a confirmed coverage angle and enough bass for the use. */
 export function getSuggestableProducts(config: DesignConfiguration): Loudspeaker[] {
   const useCase = getUseCase(config)
+  const bassLimitHz = getBassLimitHz(config)
+  const allowAllCommercial = Boolean(config.customPreset) || useCase.id === 'paging'
   return getProducts(config.category).filter((product) => product.status === 'current'
     && !product.lifeSafety
     && !product.toConfirm.some((item) => item.includes('angle'))
-    && (useCase.id === 'paging' || !PAGING_ONLY.test(product.model))
-    && (useCase.bassLimitHz === null || (product.lowestFrequencyHz !== null && product.lowestFrequencyHz <= useCase.bassLimitHz)))
+    && (allowAllCommercial || !PAGING_ONLY.test(product.model))
+    && (bassLimitHz === null || (product.lowestFrequencyHz !== null && product.lowestFrequencyHz <= bassLimitHz)))
 }
 
 /** Suggestable models with a tap or direct connection that reaches the target. Extra output is fine, since the system can be turned down. */

@@ -1,7 +1,7 @@
 import { jsPDF } from 'jspdf'
 import type { CalculationResults, DesignConfiguration, Loudspeaker, UseCase } from '../types'
 import { describeWalls, formatConnectionDisplay, formatDistance, formatRounded } from '../utils/units'
-import { getConnectionOption, getDensity } from './calculations'
+import { getBassLimitHz, getConnectionOption, getDensity, isCustomPreset } from './calculations'
 import { densityNames } from './layout'
 import { describeRows, placeMeasurements } from './measurements'
 import { describeAmplifier, directAmplifierNote } from './power'
@@ -56,11 +56,15 @@ export function exportPdf(
     ? 'Ceiling height'
     : isGuided ? 'Speaker height' : 'Suspension height'
   pdf.text(`${heightLabel}: ${distance(config.category === 'ceiling' ? config.room.ceilingHeightMeters : config.room.pendantHeightMeters)}`, margin + 12, y + 56)
+  const customActive = isCustomPreset(config)
+  const bassLimitHz = getBassLimitHz(config)
   const useLine = isGuided
-    ? config.customTargetDb === null
-      ? `Use: ${useCase.plainName} (${useCase.loudnessCue}, ${useCase.coverageCue.toLowerCase()})`
-      : `Use: ${useCase.plainName} (custom loudness target: ${results.targetSplDb} dB SPL, ${useCase.coverageCue.toLowerCase()})`
-    : `Application: ${useCase.name} (${results.targetSplDb} dB SPL ${config.customTargetDb === null ? 'target' : 'custom target'})`
+    ? customActive
+      ? `Use: Custom settings (${results.targetSplDb} dB SPL)`
+      : `Use: ${useCase.plainName} (${useCase.loudnessCue}, ${useCase.coverageCue.toLowerCase()})`
+    : customActive
+      ? `Application: Custom (${results.targetSplDb} dB SPL${bassLimitHz !== null ? `, LF <= ${bassLimitHz} Hz` : ''})`
+      : `Application: ${useCase.name} (${results.targetSplDb} dB SPL target)`
   pdf.text(useLine, margin + 12, y + 74)
   y += 104
 

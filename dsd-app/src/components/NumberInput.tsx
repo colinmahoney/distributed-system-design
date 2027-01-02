@@ -1,11 +1,12 @@
 import { useState } from 'react'
 
-export function NumberInput({ label, value, step, min = 0, max, isValid, onCommit }: {
+export function NumberInput({ label, value, step, min = 0, max, disabled = false, isValid, onCommit }: {
   label: string
   value: string
   step: string
   min?: number
   max?: number
+  disabled?: boolean
   isValid: (entered: number) => boolean
   onCommit: (entered: number) => void
 }) {
@@ -15,12 +16,13 @@ export function NumberInput({ label, value, step, min = 0, max, isValid, onCommi
   return (
     <input
       aria-label={label}
-      aria-invalid={draft !== null && !accepts(draft)}
+      aria-invalid={!disabled && draft !== null && !accepts(draft)}
       type="number"
       min={min}
       max={max}
       step={step}
-      value={draft ?? value}
+      disabled={disabled}
+      value={disabled ? value : (draft ?? value)}
       onChange={(event) => {
         const text = event.target.value
         setDraft(text)

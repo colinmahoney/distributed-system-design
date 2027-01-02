@@ -31,6 +31,7 @@ const createInitialConfig = () => applyRecommendation({
   connectionOption: '',
   arrangement: 'square',
   customDensity: null,
+  customPreset: false,
   peopleAlongWalls: false,
   showCoverage: true,
   manualModelOverride: false,
