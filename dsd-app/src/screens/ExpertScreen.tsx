@@ -77,7 +77,7 @@ export function ExpertScreen(props: ScreenProps) {
     ...(favoriteModels.length > 0 ? [{ label: 'Favorites', models: favoriteModels }] : []),
     ...groupModels(models.filter((item) => !favorites.includes(item.id))),
   ]
-  // Keyed by number family, because a label's range shifts as the list is filtered.
+  // Keyed by product family so open/closed state stays stable as the list is filtered.
   const groupKey = (group: ModelGroup) => group.label === 'Favorites' ? group.label : modelFamily(group.models[0])
   const isOpen = (group: ModelGroup) => isSearching || models.length <= SHORT_LIST || (openGroups[groupKey(group)]
     ?? (group.label === 'Favorites' || group.models.some((item) => item.id === currentId || item.id === recommendation?.productId)))
@@ -259,10 +259,15 @@ export function ExpertScreen(props: ScreenProps) {
               <Segmented label="Grid pattern" value={config.arrangement} onChange={(arrangement) => updateRequirements({ arrangement })}
                 options={[{ value: 'square', label: 'Square' }, { value: 'hexagonal', label: 'Hexagonal' }]} />
             </div>
-            <label className="check-row">
-              <input type="checkbox" checked={config.peopleAlongWalls} onChange={(event) => update({ peopleAlongWalls: event.target.checked })} />
-              Perimeter coverage
-            </label>
+            <div className="field">
+              <span className="field-label">Coverage priority</span>
+              <Segmented label="Coverage priority" value={config.peopleAlongWalls ? 'walls' : 'center'}
+                onChange={(priority) => update({ peopleAlongWalls: priority === 'walls' })}
+                options={[
+                  { value: 'center', label: 'Center of room', title: 'Holds target spacing density across the interior; outer walls may roll off.' },
+                  { value: 'walls', label: 'Wall-to-wall', title: 'Spreads the same speaker count closer to the walls where that reduces perimeter roll-off.' },
+                ]} />
+            </div>
           </div>
         </div>
       </div>
@@ -302,8 +307,10 @@ export function ExpertScreen(props: ScreenProps) {
                   : `Recommended: ${recProduct.model}, ${formatConnectionDisplay(recOption, 'expert')}`)}
               </p>
             </div>
-            <button type="button" className="secondary-button" disabled={isRecommended && !config.manualModelOverride}
-              onClick={() => update(applyRecommendation(config))}>{recommendation ? 'Restore recommendation' : 'Clear selection'}</button>
+            {(!isRecommended || config.manualModelOverride) && (
+              <button type="button" className="secondary-button"
+                onClick={() => update(applyRecommendation(config))}>{recommendation ? 'Restore recommendation' : 'Clear selection'}</button>
+            )}
           </div>
           <dl className="metrics">
             <div><dt>Target SPL</dt><dd>{targetSplDb} dB SPL</dd></div>

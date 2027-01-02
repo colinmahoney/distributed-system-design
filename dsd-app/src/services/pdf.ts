@@ -83,7 +83,7 @@ export function exportPdf(
   pdf.text(
     isGuided
       ? `Seating: ${config.peopleAlongWalls ? 'along the walls too' : 'mostly in the middle'}`
-      : `Coverage mode: ${config.peopleAlongWalls ? 'perimeter coverage' : 'standard'}`,
+      : `Coverage priority: ${config.peopleAlongWalls ? 'wall-to-wall' : 'center of room'}`,
     margin,
     y,
   )

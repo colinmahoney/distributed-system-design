@@ -56,8 +56,10 @@
   opacity: 0;
   cursor: pointer;
 }
-.field input[type="number"]:hover::-webkit-inner-spin-button,
-.field input[type="number"]:focus::-webkit-inner-spin-button { opacity: 1; }
+.field input[type="number"]:not(:disabled):hover::-webkit-inner-spin-button,
+.field input[type="number"]:not(:disabled):focus::-webkit-inner-spin-button { opacity: 1; }
+.field input[type="number"]:disabled { appearance: textfield; }
+.field input[type="number"]:disabled::-webkit-inner-spin-button { display: none; }
 .check-row input { flex: none; width: 20px; height: 20px; accent-color: #202020; }
 .note { padding: 12px 16px; border-radius: 4px; background: #fff0e3; }
 .note p + p { margin-top: 6px; }
