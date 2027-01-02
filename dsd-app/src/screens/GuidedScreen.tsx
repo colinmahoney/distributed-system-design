@@ -1,10 +1,10 @@
-import { Fragment } from 'react'
+import { Fragment, useState } from 'react'
 import { HeightField, RoomFields } from '../components/RoomFields'
 import { NoFit } from '../components/NoFit'
 import { RoomPlan } from '../components/RoomPlan'
 import type { ScreenProps } from '../components/screenProps'
 import { useCases } from '../data/useCases'
-import { applyRecommendation, createSplEstimator, getConnectionOption, getProduct } from '../services/calculations'
+import { applyRecommendation, createSplEstimator, getConnectionOption, getProduct, isCustomPreset } from '../services/calculations'
 import { describeRows } from '../services/measurements'
 import { directAmplifierNote } from '../services/power'
 import type { LoudspeakerCategory, LoudspeakerConnectionOption, UseCase } from '../types'
@@ -12,19 +12,26 @@ import { describeWalls, formatDistance } from '../utils/units'
 
 const steps = ['Room size', 'Ceiling', 'What you’ll hear', 'Seating', 'Your system']
 const ceilings: { category: LoudspeakerCategory; name: string; detail: string }[] = [
-  { category: 'ceiling', name: 'Flat ceiling with space above it', detail: 'Tiles or plasterboard. Speakers fit flush.' },
+  { category: 'ceiling', name: 'Flat ceiling with space above it', detail: 'Drop ceiling tiles or drywall. Speakers sit flat in the ceiling.' },
   { category: 'pendant', name: 'Open or very high ceiling', detail: 'Exposed beams or concrete. Speakers hang down.' },
 ]
 const seating: { peopleAlongWalls: boolean; name: string; detail: string }[] = [
-  { peopleAlongWalls: false, name: 'Mostly in the middle', detail: 'Lobbies, open offices, walkways around the edge. Sound is most even in the middle, and the walls can be a little quieter.' },
-  { peopleAlongWalls: true, name: 'Along the walls too', detail: 'Booths, wall seating, shelves. Moves speakers closer to the walls where that helps.' },
+  { peopleAlongWalls: false, name: 'Mostly in the middle', detail: 'Conference rooms, lobbies, open offices. Sound is most even in the middle, and the edges can be a little quieter.' },
+  { peopleAlongWalls: true, name: 'Along the walls too', detail: 'Retail spaces, restaurant booths, perimeter seating. Moves speakers closer to the walls where that helps.' },
 ]
 
 // The loudness bars run from 60 to 115 dB, which spans every target and nearly every tap.
 const barPosition = (spl: number) => `${Math.max(4, Math.min(100, (spl - 60) / 55 * 100))}%`
 
 /** Says in everyday words what choosing a tap would mean for the room. */
-function describeTap(spl: number, target: number, suggestedSpl: number | undefined, isLoudest: boolean, useCase: UseCase) {
+function describeTap(
+  spl: number,
+  target: number,
+  suggestedSpl: number | undefined,
+  isLoudest: boolean,
+  isTopExcessive: boolean,
+  useCase: UseCase,
+) {
   if (suggestedSpl === undefined && isLoudest) {
     return { name: 'The closest we can get', reason: `The loudest this speaker goes, but still short of what you need. ${useCase.tooQuiet}` }
   }
@@ -36,18 +43,23 @@ function describeTap(spl: number, target: number, suggestedSpl: number | undefin
   if (extra === 0) return { name: 'Right for this room', reason: 'Loud enough for what you described, without paying for amplifier power you won’t use.' }
   if (extra < 5) return { name: 'Some extra volume', reason: 'Choose this if the room gets crowded or noisy and you’ll need to turn it up.' }
   if (extra < 8) return { name: 'A lot of extra volume', reason: 'Choose this if you also hold events that are much louder than everyday use.' }
-  return { name: 'Far more than you need', reason: 'Hard to justify unless you plan to use the room very differently later.' }
+  if (extra >= 11 || isTopExcessive) {
+    return { name: 'Maximum volume', reason: 'Uses the speaker’s highest power setting—only needed if the room’s purpose changes completely.' }
+  }
+  return { name: 'Much more than you need', reason: 'Hard to justify unless you plan to use the room very differently later.' }
 }
 
 function SystemStep({ config, results, update }: Omit<ScreenProps, 'updateRequirements'>) {
+  const [expandedProductId, setExpandedProductId] = useState<string | null>(null)
   const product = getProduct(config.productId)
   const option = getConnectionOption(product, config.connectionOption)
   const useCase = useCases.find((item) => item.id === config.useCaseId) ?? useCases[0]
+  const customActive = isCustomPreset(config)
   if (!results.hasSpeaker) {
     return (
       <>
         <h1>We don’t have a speaker to suggest</h1>
-        <NoFit results={results} category={config.category} useCase={useCase} />
+        <NoFit results={results} category={config.category} useCase={useCase} mode="guided" isCustom={customActive} />
       </>
     )
   }
@@ -56,28 +68,41 @@ function SystemStep({ config, results, update }: Omit<ScreenProps, 'updateRequir
   const taps = product.options.filter((item) => item.kind === 'transformer')
   const target = results.targetSplDb
   const suggestedTap = taps.find((tap) => estimateSpl(tap) >= target)
+  const suggestedSpl = suggestedTap ? estimateSpl(suggestedTap) : undefined
+  const isExcessive = (tap: LoudspeakerConnectionOption) =>
+    suggestedSpl !== undefined && estimateSpl(tap) - suggestedSpl >= 8
+  const excessiveTaps = taps.filter(isExcessive)
+  const selectedIsExcessive = excessiveTaps.some((tap) => tap.label === config.connectionOption)
+  const showExcessive = expandedProductId === product.id || selectedIsExcessive
+  const visibleTaps = showExcessive ? taps : taps.filter((tap) => !isExcessive(tap))
   const dimensions = `${formatDistance(config.room.lengthMeters, config.units)} × ${formatDistance(config.room.widthMeters, config.units)}`
+  const categoryLabel = config.category === 'ceiling' ? 'in-ceiling' : 'hanging'
 
   return (
     <>
       <h1>{results.quantity} × {product.model}</h1>
-      {results.recommendation === null && <NoFit results={results} category={config.category} useCase={useCase} />}
+      {results.recommendation === null && <NoFit results={results} category={config.category} useCase={useCase} mode="guided" isCustom={customActive} />}
       {config.manualModelOverride ? (
         <div className="note">
           <p>You chose this speaker yourself, so it stays when you change your answers.</p>
           <button type="button" className="secondary-button" onClick={() => update(applyRecommendation(config))}>{results.recommendation ? 'Use the suggested speaker' : 'Clear this speaker'}</button>
         </div>
       ) : results.recommendation && (
-        <p>{results.recommendation.modelsMeetingTarget} current {config.category} {results.recommendation.modelsMeetingTarget === 1 ? 'speaker' : 'speakers'} can reach the {target} dB you need for {useCase.name.toLowerCase()} in a {dimensions} room. We suggest this one because it does it with the fewest speakers, then the least power.</p>
+        <p>
+          {!customActive
+            ? `${results.recommendation.modelsMeetingTarget} current ${categoryLabel} ${results.recommendation.modelsMeetingTarget === 1 ? 'speaker is' : 'speakers are'} loud enough for ${useCase.plainName.toLowerCase()} in a ${dimensions} room. We suggest this one because it uses the fewest speakers and the least power.`
+            : `${results.recommendation.modelsMeetingTarget} current ${categoryLabel} ${results.recommendation.modelsMeetingTarget === 1 ? 'speaker' : 'speakers'} can reach your custom settings in a ${dimensions} room. We suggest this one because it uses the fewest speakers and the least power.`}
+        </p>
       )}
       <h2>How loud should it be able to go?</h2>
       {taps.length > 0 ? (
         <>
           <p>We’ve picked a setting for you, so you can leave this as it is. It works like choosing a light bulb: a higher wattage can go louder, but it needs a bigger amplifier. You can always turn the system down, but never above the limit you choose here.</p>
           <div className="option-list">
-            {taps.map((tap) => {
+            {visibleTaps.map((tap) => {
               const spl = estimateSpl(tap)
-              const { name, reason } = describeTap(spl, target, suggestedTap && estimateSpl(suggestedTap), tap === taps.at(-1), useCase)
+              const isTopExcessive = excessiveTaps.length > 1 && tap === excessiveTaps.at(-1)
+              const { name, reason } = describeTap(spl, target, suggestedSpl, tap === taps.at(-1), isTopExcessive, useCase)
               return (
                 <button key={tap.label} type="button" className="option tap-option" aria-pressed={tap.label === config.connectionOption}
                   onClick={() => update({ connectionOption: tap.label, manualConnectionOverride: true })}>
@@ -95,18 +120,26 @@ function SystemStep({ config, results, update }: Omit<ScreenProps, 'updateRequir
               )
             })}
           </div>
+          {excessiveTaps.length > 0 && !selectedIsExcessive && (
+            <button type="button" className="text-button tap-toggle"
+              onClick={() => setExpandedProductId(expandedProductId === product.id ? null : product.id)}>
+              {expandedProductId === product.id
+                ? 'Hide higher power options'
+                : `Show ${excessiveTaps.length} higher power ${excessiveTaps.length === 1 ? 'option' : 'options'}`}
+            </button>
+          )}
           <p className="muted small">The orange bar shows how loud each setting can go. The black line is how loud this room needs to be.</p>
         </>
       ) : <p className="muted">This speaker connects directly to the amplifier, so there is no volume limit to choose.</p>}
       {taps.length > 0 && option.kind === 'direct' && <p className="note">This design uses the {option.label} connection, so none of these settings is in use.</p>}
       <p>
-        <strong>For your installer:</strong> {results.quantity} × {product.model}, {option.kind === 'transformer' ? `set to the ${option.label}` : option.label}
+        <strong>Share with your installer:</strong> {results.quantity} × {product.model}, {option.kind === 'transformer' ? `set to the ${option.label}` : option.label}
         {results.transformerLoadWatts !== null
           ? `, ${results.transformerLoadWatts} W total. Allow a ${results.amplifierWatts} W amplifier.`
-          : `. Allow ${results.amplifierWatts} W of amplifier power in total (${results.quantity} × ${option.calculationWatts} W plus 20%). ${directAmplifierNote(product)}`}
+          : `. Allow ${results.amplifierWatts} W of amplifier power in total (${results.quantity} × ${option.calculationWatts} W plus 20%). ${directAmplifierNote(product, 'guided')}`}
       </p>
       <dl className="details">
-        {describeRows(results, config).map(([label, value]) => <Fragment key={label}><dt>{label}</dt><dd>{value}</dd></Fragment>)}
+        {describeRows(results, config, 'guided').map(([label, value]) => <Fragment key={label}><dt>{label}</dt><dd>{value}</dd></Fragment>)}
       </dl>
     </>
   )
@@ -115,14 +148,20 @@ function SystemStep({ config, results, update }: Omit<ScreenProps, 'updateRequir
 export function GuidedScreen({ step, onStepChange, ...props }: ScreenProps & { step: number; onStepChange: (step: number) => void }) {
   const { config, results, update, updateRequirements } = props
   const useCase = useCases.find((item) => item.id === config.useCaseId) ?? useCases[0]
+  const customActive = isCustomPreset(config)
   const lastStep = steps.length - 1
   return (
     <main className="guided-screen">
       <nav className="steps" aria-label="Steps">
         {steps.map((label, index) => (
-          <button key={label} type="button" aria-current={index === step ? 'step' : undefined} onClick={() => onStepChange(index)}>
-            {index + 1}. {label}
-          </button>
+          <Fragment key={label}>
+            {index === lastStep && <span className="step-divider" aria-hidden="true" />}
+            <button type="button"
+              aria-current={index === step ? 'step' : undefined}
+              onClick={() => onStepChange(index)}>
+              {index === lastStep ? label : `${index + 1}. ${label}`}
+            </button>
+          </Fragment>
         ))}
       </nav>
       <div className="guided-body">
@@ -158,15 +197,18 @@ export function GuidedScreen({ step, onStepChange, ...props }: ScreenProps & { s
             <>
               <h1>What will people hear?</h1>
               <p className="muted">This sets how loud the system needs to be, how evenly it covers the room, and how much bass the speakers need.</p>
-              {config.customTargetDb !== null && (
-                <p className="note">This design uses a custom target of {config.customTargetDb} dB, set in Expert. Choosing an answer here replaces it.</p>
+              {customActive && (
+                <p className="note">This design uses custom settings from Expert. Choosing an option here replaces them.</p>
               )}
               <div className="option-list">
                 {useCases.map((item) => (
-                  <button key={item.id} type="button" className="option" aria-pressed={item.id === config.useCaseId}
-                    onClick={() => updateRequirements({ useCaseId: item.id, customTargetDb: null, customDensity: null })}>
+                  <button key={item.id} type="button" className="option" aria-pressed={!customActive && item.id === config.useCaseId}
+                    onClick={() => updateRequirements({ useCaseId: item.id, customPreset: false, customTargetDb: null, customDensity: null, customBassLimitHz: undefined })}>
                     <span><strong>{item.plainName}</strong><span className="muted">{item.examples}</span></span>
-                    <span className="muted">{item.targetSplDb} dB</span>
+                    <span className="option-meta">
+                      <span>{item.loudnessCue}</span>
+                      <span className="muted small">{item.coverageCue}</span>
+                    </span>
                   </button>
                 ))}
               </div>
@@ -174,7 +216,7 @@ export function GuidedScreen({ step, onStepChange, ...props }: ScreenProps & { s
           )}
           {step === 3 && (
             <>
-              <h1>Will people sit along the walls?</h1>
+              <h1>Will people sit or gather along the walls?</h1>
               <p className="muted">This decides where the speakers go. You’ll need the same number either way.</p>
               <div className="option-list">
                 {seating.map((item) => (
@@ -199,11 +241,11 @@ export function GuidedScreen({ step, onStepChange, ...props }: ScreenProps & { s
             ? <p>Next, tell us about the ceiling and we’ll place the speakers.</p>
             : !results.hasSpeaker
               // The last step already says this beside the plan.
-              ? step < lastStep && <NoFit results={results} category={config.category} useCase={useCase} />
+              ? step < lastStep && <NoFit results={results} category={config.category} useCase={useCase} mode="guided" />
               : <p><strong>{results.quantity} {results.quantity === 1 ? 'speaker' : 'speakers'}</strong> for this room. Each circle shows the main area one speaker covers.</p>}
           {step > 0 && results.heightTooLow && <p className="note" role="alert">The speakers need to be at least 2 ft above the listeners. Check the height.</p>}
-          {step >= 3 && results.hasSpeaker && <p><strong>At the walls:</strong> {describeWalls(results.wallDropDb)}.{config.peopleAlongWalls && !results.wallOptionHelps && ' The standard layout already suits people along the walls.'}</p>}
-          {step > 0 && results.hasSpeaker && <p className="muted small">Uses JBL’s DSD 3.9 formulas and corrected speaker data. Not yet validated by JBL engineering. Levels at the walls are estimates.</p>}
+          {step >= 3 && results.hasSpeaker && <p><strong>Near the walls:</strong> {describeWalls(results.wallDropDb, 'guided')}.{config.peopleAlongWalls && !results.wallOptionHelps && ' The standard layout already works well along the walls.'}</p>}
+          {step > 0 && results.hasSpeaker && <p className="muted small">Estimates based on JBL speaker design formulas (pending final JBL engineering review). Volume near the walls is an estimate.</p>}
         </section>
       </div>
     </main>

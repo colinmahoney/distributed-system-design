@@ -6,14 +6,14 @@ import { RoomPlan } from '../components/RoomPlan'
 import type { ScreenProps } from '../components/screenProps'
 import { Segmented } from '../components/Segmented'
 import { useCases } from '../data/useCases'
-import { applyRecommendation, createQuantityEstimator, createSplEstimator, getConnectionOption, getDensity, getProduct, getProducts, getSuitedProducts, searchProducts } from '../services/calculations'
+import { applyRecommendation, createQuantityEstimator, createSplEstimator, getBassLimitHz, getConnectionOption, getDensity, getProduct, getProducts, getSuitedProducts, isCustomPreset, searchProducts } from '../services/calculations'
 import { densityNames } from '../services/layout'
 import { describeRows } from '../services/measurements'
 import { describeAmplifier, directAmplifierNote } from '../services/power'
 import { groupModels, modelFamily, type ModelGroup } from '../services/modelGroups'
 import type { Density, Loudspeaker, LoudspeakerConnectionOption } from '../types'
 import { readStored, writeStored } from '../utils/storage'
-import { describeWalls, formatDifference } from '../utils/units'
+import { describeWalls, formatConnectionDisplay, formatDifference } from '../utils/units'
 
 const MIN_TARGET_DB = 50
 const MAX_TARGET_DB = 115
@@ -21,6 +21,14 @@ const MAX_TARGET_DB = 115
 const SHORT_LIST = 12
 const FAVORITES_KEY = 'dsd-favorite-models'
 const statusNames = { limited: 'Limited availability', discontinued: 'Discontinued' }
+const LF_LIMIT_OPTIONS: { value: string; label: string }[] = [
+  { value: '', label: 'No limit' },
+  { value: '100', label: '≤ 100 Hz' },
+  { value: '80', label: '≤ 80 Hz' },
+  { value: '70', label: '≤ 70 Hz' },
+  { value: '60', label: '≤ 60 Hz' },
+  { value: '50', label: '≤ 50 Hz' },
+]
 
 function readFavorites(): string[] {
   const stored = readStored<unknown>(FAVORITES_KEY, [])
@@ -38,7 +46,7 @@ export function ExpertScreen(props: ScreenProps) {
   const currentId = hasSpeaker ? config.productId : null
   const product = getProduct(config.productId)
   const selectedOption = getConnectionOption(product, config.connectionOption)
-  const amplifier = describeAmplifier(results, selectedOption)
+  const amplifier = describeAmplifier(results, selectedOption, 'expert')
   const isModelOverride = config.productId !== recommendation?.productId
   const isRecommended = !isModelOverride && config.connectionOption === recommendation?.connectionOption
 
@@ -46,6 +54,15 @@ export function ExpertScreen(props: ScreenProps) {
   const estimateQuantity = createQuantityEstimator(config)
   const differenceFor = (item: Loudspeaker, option: LoudspeakerConnectionOption) => Number((estimateSpl(item, option) - targetSplDb).toFixed(1))
   const useCase = useCases.find((item) => item.id === config.useCaseId) ?? useCases[0]
+  const customActive = isCustomPreset(config)
+  const bassLimitHz = getBassLimitHz(config)
+  const allowAllCommercial = Boolean(config.customPreset) || useCase.id === 'paging'
+  const filterParts = [
+    'Current non-VA',
+    ...(!allowAllCommercial ? ['Control series'] : []),
+    ...(bassLimitHz !== null ? [`LF ≤ ${bassLimitHz} Hz`] : []),
+    `≥ ${targetSplDb} dB SPL`,
+  ]
 
   const allModels = getProducts(config.category)
   const suitedModels = getSuitedProducts(config)
@@ -77,8 +94,30 @@ export function ExpertScreen(props: ScreenProps) {
     writeStored(FAVORITES_KEY, next)
   }
 
+  const renderTapButton = (item: Loudspeaker, option: LoudspeakerConnectionOption) => {
+    const difference = differenceFor(item, option)
+    const isSuggested = item.id === recommendation?.productId && option.label === recommendation.connectionOption
+    const classes = ['tap', option.kind === 'direct' ? 'tap-direct' : '', difference >= 0 ? 'meets' : ''].filter(Boolean).join(' ')
+    const displayOption = formatConnectionDisplay(option, 'expert')
+    return (
+      <button key={option.label} type="button"
+        className={classes}
+        aria-pressed={item.id === currentId && option.label === config.connectionOption}
+        aria-label={`${item.model}, ${displayOption}, ${formatDifference(difference)} headroom vs. target${isSuggested ? ', recommended' : ''}`}
+        onClick={() => selectConnection(item, option)}>
+        <strong>{option.kind === 'direct' ? `${option.impedanceOhms} Ω` : `${option.watts} W`}</strong>
+        <span>{formatDifference(difference)}</span>
+        {option.kind === 'direct' && <span className="tap-sub">Low-Z</span>}
+        {option.label.includes('70V') && <em>{option.label.includes('25V') ? '70/25V only' : '70V only'}</em>}
+        {isSuggested && <em>Recommended</em>}
+      </button>
+    )
+  }
+
   const renderRow = (item: Loudspeaker) => {
     const isFavorite = favorites.includes(item.id)
+    const transformerOptions = item.options.filter((option) => option.kind === 'transformer')
+    const directOptions = item.options.filter((option) => option.kind === 'direct')
     return (
       <tr key={item.id}>
         <th scope="row">
@@ -96,22 +135,19 @@ export function ExpertScreen(props: ScreenProps) {
         <td className="model-quantity">{estimateQuantity(item)}</td>
         <td>
           <div className="taps">
-            {item.options.map((option) => {
-              const difference = differenceFor(item, option)
-              const isSuggested = item.id === recommendation?.productId && option.label === recommendation.connectionOption
-              return (
-                <button key={option.label} type="button"
-                  className={difference >= 0 ? 'tap meets' : 'tap'}
-                  aria-pressed={item.id === currentId && option.label === config.connectionOption}
-                  aria-label={`${item.model}, ${option.label}, ${formatDifference(difference)} against target${isSuggested ? ', recommended' : ''}`}
-                  onClick={() => selectConnection(item, option)}>
-                  <strong>{option.kind === 'direct' ? `${option.impedanceOhms} Ω` : `${option.watts} W`}</strong>
-                  <span>{formatDifference(difference)}</span>
-                  {option.label.includes('70V') && <em>{option.label.includes('25V') ? '70/25V only' : '70V only'}</em>}
-                  {isSuggested && <em>Recommended</em>}
-                </button>
-              )
-            })}
+            {transformerOptions.length > 0 && (
+              <div className="taps-group">
+                {transformerOptions.map((option) => renderTapButton(item, option))}
+              </div>
+            )}
+            {transformerOptions.length > 0 && directOptions.length > 0 && (
+              <span className="taps-divider" aria-hidden="true" />
+            )}
+            {directOptions.length > 0 && (
+              <div className="taps-group">
+                {directOptions.map((option) => renderTapButton(item, option))}
+              </div>
+            )}
           </div>
         </td>
       </tr>
@@ -121,11 +157,11 @@ export function ExpertScreen(props: ScreenProps) {
   const renderGroup = (group: ModelGroup) => {
     const open = isOpen(group)
     const reaching = group.models.filter((item) => item.options.some((option) => differenceFor(item, option) >= 0)).length
-    const canToggle = !isSearching && models.length > SHORT_LIST
+    const canToggle = !isSearching && (models.length > SHORT_LIST || groups.length > 1)
     const summary = (
       <>
         <strong>{group.label}</strong>
-        <span className="muted">{group.models.length} {group.models.length === 1 ? 'model' : 'models'}{(showAll || isSearching) && `, ${reaching} can reach the target`}</span>
+        <span className="muted">{group.models.length} {group.models.length === 1 ? 'model' : 'models'}{(showAll || isSearching) && `, ${reaching} meet target SPL`}</span>
       </>
     )
     return (
@@ -145,34 +181,88 @@ export function ExpertScreen(props: ScreenProps) {
     )
   }
 
+  const recProduct = recommendation ? getProduct(recommendation.productId) : null
+  const recOption = recProduct && recommendation ? getConnectionOption(recProduct, recommendation.connectionOption) : null
+
   return (
     <main className="expert-screen">
       <div className="spec-bar">
-        <RoomFields {...props} />
-        <HeightField {...props} />
-        <ListenerField {...props} />
-        <label className="field target-field">
-          <span className="field-label">Application</span>
-          <select value={config.useCaseId} onChange={(event) => updateRequirements({ useCaseId: event.target.value, customTargetDb: null, customDensity: null })}>
-            {useCases.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-          </select>
-        </label>
-        <div className="field">
-          <span className="field-label">Mounting</span>
-          <Segmented label="Mounting" value={config.category}
-            onChange={(category) => { if (category !== config.category) { setSearch(''); updateRequirements({ category }) } }}
-            options={[{ value: 'ceiling', label: 'Ceiling' }, { value: 'pendant', label: 'Pendant' }]} />
+        <div className="spec-row">
+          <RoomFields {...props} />
+          <HeightField {...props} mode="expert" />
+          <ListenerField {...props} />
+          <div className="field">
+            <span className="field-label">Mounting</span>
+            <Segmented label="Mounting" value={config.category}
+              onChange={(category) => { if (category !== config.category) { setSearch(''); updateRequirements({ category }) } }}
+              options={[{ value: 'ceiling', label: 'Ceiling' }, { value: 'pendant', label: 'Pendant' }]} />
+          </div>
         </div>
-        <div className="field">
-          <span className="field-label">Target SPL</span>
-          <div className="dimension-inputs">
-            <NumberInput label="Target SPL in dB" value={String(targetSplDb)} step="any" min={MIN_TARGET_DB} max={MAX_TARGET_DB}
-              isValid={(entered) => entered >= MIN_TARGET_DB && entered <= MAX_TARGET_DB}
-              onCommit={(entered) => updateRequirements({ customTargetDb: entered === useCase.targetSplDb ? null : Number(entered.toFixed(1)) })} />
-            <span>dB</span>
-            {config.customTargetDb !== null && (
-              <button type="button" className="text-button" onClick={() => updateRequirements({ customTargetDb: null })}>Reset to {useCase.targetSplDb} dB</button>
-            )}
+        <div className="spec-row">
+          <div className="preset-group">
+            <label className="field preset-field">
+              <span className="field-label">Application preset</span>
+              <select value={customActive ? 'custom' : config.useCaseId} onChange={(event) => {
+                const value = event.target.value
+                if (value === 'custom') {
+                  updateRequirements({
+                    customPreset: true,
+                    customTargetDb: targetSplDb,
+                    customDensity: getDensity(config),
+                    customBassLimitHz: bassLimitHz,
+                  })
+                } else {
+                  updateRequirements({
+                    useCaseId: value,
+                    customPreset: false,
+                    customTargetDb: null,
+                    customDensity: null,
+                    customBassLimitHz: undefined,
+                  })
+                }
+              }}>
+                {useCases.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                <option value="custom">Custom</option>
+              </select>
+            </label>
+            <div className="field">
+              <span className="field-label">Target SPL</span>
+              <div className="dimension-inputs">
+                <NumberInput label="Target SPL in dB SPL" value={String(targetSplDb)} step="any" min={MIN_TARGET_DB} max={MAX_TARGET_DB}
+                  disabled={!customActive}
+                  isValid={(entered) => entered >= MIN_TARGET_DB && entered <= MAX_TARGET_DB}
+                  onCommit={(entered) => updateRequirements({ customTargetDb: Number(entered.toFixed(1)) })} />
+                <span>dB SPL</span>
+              </div>
+            </div>
+            <label className="field density-field">
+              <span className="field-label">Spacing density</span>
+              <select disabled={!customActive} value={getDensity(config)} onChange={(event) => {
+                updateRequirements({ customDensity: event.target.value as Density })
+              }}>
+                {Object.entries(densityNames).map(([density, name]) => <option key={density} value={density}>{name}</option>)}
+              </select>
+            </label>
+            <label className="field lf-field">
+              <span className="field-label">LF limit (−10 dB)</span>
+              <select disabled={!customActive} value={bassLimitHz === null ? '' : String(bassLimitHz)} onChange={(event) => {
+                const value = event.target.value
+                updateRequirements({ customBassLimitHz: value === '' ? null : Number(value) })
+              }}>
+                {LF_LIMIT_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+              </select>
+            </label>
+          </div>
+          <div className="layout-group">
+            <div className="field">
+              <span className="field-label">Grid</span>
+              <Segmented label="Grid pattern" value={config.arrangement} onChange={(arrangement) => updateRequirements({ arrangement })}
+                options={[{ value: 'square', label: 'Square' }, { value: 'hexagonal', label: 'Hexagonal' }]} />
+            </div>
+            <label className="check-row">
+              <input type="checkbox" checked={config.peopleAlongWalls} onChange={(event) => update({ peopleAlongWalls: event.target.checked })} />
+              Perimeter coverage
+            </label>
           </div>
         </div>
       </div>
@@ -184,85 +274,72 @@ export function ExpertScreen(props: ScreenProps) {
               <input type="search" placeholder="Type a model name" value={search} onChange={(event) => setSearch(event.target.value)} />
             </label>
             <Segmented label="Models to show" value={showAll ? 'all' : 'suited'} onChange={(value) => setShowAll(value === 'all')}
-              options={[{ value: 'suited', label: `Suits ${useCase.name} (${suitedModels.length})` }, { value: 'all', label: `All (${allModels.length})` }]} />
+              options={[{ value: 'suited', label: `${customActive ? 'Matches criteria' : 'Matches preset'} (${suitedModels.length})` }, { value: 'all', label: `All (${allModels.length})` }]} />
           </div>
           <p className="muted">
             {isSearching
               ? `Searching all ${allModels.length} ${config.category} models: ${models.length} found.`
               : showAll
-                ? 'Each button is a tap or direct connection, with its level against target. Orange meets it.'
-                : 'Current models that suit this application and can reach the target, plus your current, recommended and favorite models. Orange buttons meet the target.'}
+                ? `Showing all ${allModels.length} ${config.category} models (including legacy and VA). Highlighted taps meet ${targetSplDb} dB SPL.`
+                : `Active filter: ${filterParts.join(' · ')} (plus active, recommended, and starred models). Highlighted taps meet target SPL.`}
           </p>
           <div className="model-table" tabIndex={0} role="region" aria-label="Model list">
             {models.length > 0
-              ? <table><thead><tr><th scope="col">Model</th><th scope="col">Speakers</th><th scope="col">Tap / direct impedance</th></tr></thead>{groups.map(renderGroup)}</table>
-              : <p className="empty">{isSearching ? `No ${config.category} models match that search.` : `No ${config.category} models suit this design. Choose All to see every model.`}</p>}
+              ? <table><thead><tr><th scope="col">Model</th><th scope="col">Qty</th><th scope="col">70V/100V tap / Low-Z</th></tr></thead>{groups.map(renderGroup)}</table>
+              : <p className="empty">{isSearching ? `No ${config.category} models match that search.` : `No ${config.category} models match this filter. Choose All to see every model.`}</p>}
           </div>
         </section>
         <section className="design-panel" aria-label="Current design">
           {!hasSpeaker && <h1>No speaker to recommend</h1>}
-          {recommendation === null && <NoFit results={results} category={config.category} useCase={useCase} />}
+          {recommendation === null && <NoFit results={results} category={config.category} useCase={useCase} mode="expert" isCustom={customActive} />}
           {hasSpeaker && <><div className="selection">
             <div>
               <h1>{product.model} {isModelOverride && <span className="tag">Override</span>}</h1>
-              <p>{config.connectionOption} {!isRecommended && !isModelOverride && <span className="tag">Override</span>}</p>
+              <p>{formatConnectionDisplay(selectedOption, 'expert')} {!isRecommended && !isModelOverride && <span className="tag">Override</span>}</p>
               <p className="muted">
-                {recommendation && (isRecommended ? 'This is the recommended model and tap.' : `Recommended: ${getProduct(recommendation.productId).model}, ${recommendation.connectionOption}`)}
+                {recProduct && recOption && (isRecommended
+                  ? 'Recommended model and tap.'
+                  : `Recommended: ${recProduct.model}, ${formatConnectionDisplay(recOption, 'expert')}`)}
               </p>
             </div>
             <button type="button" className="secondary-button" disabled={isRecommended && !config.manualModelOverride}
               onClick={() => update(applyRecommendation(config))}>{recommendation ? 'Restore recommendation' : 'Clear selection'}</button>
           </div>
           <dl className="metrics">
-            <div><dt>Target SPL</dt><dd>{targetSplDb} dB</dd></div>
-            <div><dt>Estimated SPL</dt><dd>{results.estimatedSplDb} dB</dd></div>
+            <div><dt>Target SPL</dt><dd>{targetSplDb} dB SPL</dd></div>
+            <div><dt>Predicted SPL</dt><dd>{results.estimatedSplDb} dB SPL</dd></div>
             <div className={results.meetsTarget ? 'meets' : 'misses'}>
-              <dt>{results.meetsTarget ? 'Target met' : 'Target not met'}</dt><dd>{formatDifference(results.differenceDb)}</dd>
+              <dt>{results.meetsTarget ? 'Headroom' : 'Shortfall'}</dt><dd>{formatDifference(results.differenceDb)}</dd>
             </div>
           </dl>
           </>}
-          {results.heightTooLow && <p className="note" role="alert">The speakers need to be at least 2 ft above the listeners. Check the heights.</p>}
+          {results.heightTooLow && <p className="note" role="alert">Mounting height must be at least 2 ft above ear height. Check ceiling/suspension and ear height.</p>}
           {hasSpeaker && (product.status !== 'current' || product.toConfirm.length > 0) && (
             <div className="note">
               {product.status !== 'current' && <p>{statusNames[product.status]}.</p>}
               {product.toConfirm.map((item) => <p key={item}>To confirm: {item}.</p>)}
             </div>
           )}
-          <div className="plan-controls">
-            <label className="field density-field">
-              <span className="field-label">Density</span>
-              <select value={getDensity(config)} onChange={(event) => {
-                const density = event.target.value as Density
-                updateRequirements({ customDensity: density === useCase.density ? null : density })
-              }}>
-                {Object.entries(densityNames).map(([density, name]) => <option key={density} value={density}>{name}{density === useCase.density ? ' (suggested)' : ''}</option>)}
-              </select>
-            </label>
-            <Segmented label="Arrangement" value={config.arrangement} onChange={(arrangement) => updateRequirements({ arrangement })}
-              options={[{ value: 'square', label: 'Square' }, { value: 'hexagonal', label: 'Hexagonal' }]} />
+          <div className="plan-toolbar">
             <label className="check-row">
               <input type="checkbox" checked={config.showCoverage} onChange={(event) => update({ showCoverage: event.target.checked })} />
-              Show coverage
-            </label>
-            <label className="check-row">
-              <input type="checkbox" checked={config.peopleAlongWalls} onChange={(event) => update({ peopleAlongWalls: event.target.checked })} />
-              People sit along the walls
+              Show −6 dB coverage
             </label>
           </div>
           <RoomPlan config={config} results={results} showSpeakers={hasSpeaker} showCoverage={config.showCoverage} showMeasurements />
           {hasSpeaker && <><dl className="details">
-            <dt>Quantity</dt><dd>{results.quantity}</dd>
-            {describeRows(results, config).map(([label, value]) => <Fragment key={label}><dt>{label}</dt><dd>{value}</dd></Fragment>)}
-            <dt>At the walls</dt><dd>{describeWalls(results.wallDropDb)}</dd>
-            <dt>Level variation</dt><dd>{results.levelVariationDb.toFixed(1)} dB</dd>
-            <dt>Total transformer load</dt>
+            <dt>Qty</dt><dd>{results.quantity}</dd>
+            {describeRows(results, config, 'expert').map(([label, value]) => <Fragment key={label}><dt>{label}</dt><dd>{value}</dd></Fragment>)}
+            <dt>Perimeter roll-off</dt><dd>{describeWalls(results.wallDropDb, 'expert')}</dd>
+            <dt>SPL variance</dt><dd>{results.levelVariationDb.toFixed(1)} dB (±{(results.levelVariationDb / 2).toFixed(1)} dB)</dd>
+            <dt>Total 70V/100V load</dt>
             <dd>{results.transformerLoadWatts === null
-              ? 'Not applicable (direct input)'
+              ? 'N/A (Low-Z)'
               : `${results.quantity} × ${selectedOption.watts} W = ${results.transformerLoadWatts} W`}</dd>
             <dt>{amplifier.label}</dt><dd>{amplifier.value}</dd>
           </dl>
-          {selectedOption.kind === 'direct' && <p>{directAmplifierNote(product)}</p>}
-          <p className="muted small">Uses JBL’s DSD 3.9 formulas and corrected speaker data. Not yet validated by JBL engineering. Levels at the walls are estimates.</p></>}
+          {selectedOption.kind === 'direct' && <p>{directAmplifierNote(product, 'expert')}</p>}
+          <p className="muted small">Calculated with JBL DSD 3.9 formulas and corrected transducer data. Pending JBL engineering validation. Perimeter roll-off is estimated.</p></>}
         </section>
       </div>
     </main>

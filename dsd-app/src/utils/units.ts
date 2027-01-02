@@ -1,4 +1,4 @@
-import type { UnitSystem } from '../types'
+import type { LoudspeakerConnectionOption, UnitSystem } from '../types'
 
 export const METERS_PER_FOOT = 0.3048
 
@@ -28,10 +28,24 @@ export function formatRounded(meters: number, units: UnitSystem): string {
   return formatDistance(units === 'imperial' ? Math.round(meters / METERS_PER_FOOT * 12) / 12 * METERS_PER_FOOT : meters, units)
 }
 
-export function describeWalls(wallDropDb: number | null): string {
-  if (wallDropDb === null) return 'Not estimated for a layout this large'
-  const rounded = Math.round(wallDropDb)
-  return rounded < 1 ? 'About the same as the middle' : `About ${rounded} dB quieter than the middle`
+export function describeWalls(wallDropDb: number | null, mode: 'guided' | 'expert' = 'guided'): string {
+  if (mode === 'expert') {
+    if (wallDropDb === null) return 'N/A (exceeds layout estimate limit)'
+    if (wallDropDb < 0.05) return '0.0 dB (even with center)'
+    return `−${wallDropDb.toFixed(1)} dB vs. center`
+  }
+  if (wallDropDb === null) return 'Not estimated for a room this large'
+  if (Math.round(wallDropDb) < 1) return 'About the same volume as the middle'
+  if (wallDropDb < 2.5) return 'Nearly the same volume as the middle'
+  if (wallDropDb < 4.5) return 'A little quieter than the middle'
+  return 'Noticeably quieter than the middle'
+}
+
+export function formatConnectionDisplay(option: LoudspeakerConnectionOption, mode: 'guided' | 'expert'): string {
+  if (mode === 'expert' && option.kind === 'direct') {
+    return `${option.impedanceOhms} Ω Low-Z (direct)`
+  }
+  return option.label
 }
 
 export function formatDifference(decibels: number): string {

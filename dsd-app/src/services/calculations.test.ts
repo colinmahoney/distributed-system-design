@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { useCases } from '../data/useCases'
 import { METERS_PER_FOOT } from '../utils/units'
-import { applyRecommendation, calculateResults, getConnectionOption, getProduct, getProducts, getRecommendation, getSuggestableProducts, getSuitedProducts, searchProducts } from './calculations'
+import { applyRecommendation, calculateResults, getBassLimitHz, getConnectionOption, getProduct, getProducts, getRecommendation, getSuggestableProducts, getSuitedProducts, isCustomPreset, searchProducts } from './calculations'
 import programResults from './dsd-program-results.json'
 import reference from './dsd-reference.json'
 import { describeAmplifier, directAmplifierNote } from './power'
@@ -221,6 +221,22 @@ describe('recommendations', () => {
     const results = calculateResults({ ...config, customTargetDb: 130, manualModelOverride: true })
     expect(results).toMatchObject({ recommendation: null, hasSpeaker: true, meetsTarget: false })
   })
+
+  it('detects custom presets and honors customBassLimitHz and commercial series inclusion', () => {
+    expect(isCustomPreset(config)).toBe(false)
+    expect(getBassLimitHz(config)).toBe(100)
+    expect(isCustomPreset({ ...config, customPreset: true })).toBe(true)
+    expect(isCustomPreset({ ...config, customDensity: 'edge' })).toBe(true)
+    expect(isCustomPreset({ ...config, customBassLimitHz: null })).toBe(true)
+
+    const limited80 = { ...config, customPreset: true, customBassLimitHz: 80 }
+    expect(getBassLimitHz(limited80)).toBe(80)
+    expect(getSuggestableProducts(limited80).every((product) => product.lowestFrequencyHz !== null && product.lowestFrequencyHz <= 80)).toBe(true)
+
+    const noLimit = { ...config, customPreset: true, customBassLimitHz: null }
+    expect(getBassLimitHz(noLimit)).toBeNull()
+    expect(getSuggestableProducts(noLimit).some((product) => !product.model.startsWith('Control'))).toBe(true)
+  })
 })
 
 describe('results', () => {
@@ -233,10 +249,16 @@ describe('results', () => {
     const { results, label, value } = describe('control-68hp')
     expect(results.transformerLoadWatts).toBeNull()
     expect(results.amplifierWatts).toBe(results.quantity * 180)
-    expect(label).toBe('Amplifier (rated power plus 20%)')
-    expect(value).toBe(`${results.quantity} × 150 W + 20% = ${results.quantity * 180} W in total`)
-    expect(directAmplifierNote(getProduct('control-68hp'))).not.toContain('to be confirmed')
-    expect(directAmplifierNote(getProduct('control-226c-t'))).toContain('to be confirmed')
+    expect(label).toBe('Min. amp power (rated + 20% headroom)')
+    expect(value).toBe(`${results.quantity} × 150 W + 20% = ${results.quantity * 180} W total`)
+    expect(describeAmplifier(results, getConnectionOption(getProduct('control-68hp'), '8 ohms direct'), 'guided')).toEqual({
+      label: 'Recommended amplifier power',
+      value: `${results.quantity * 180} W total (${results.quantity} × 150 W plus 20%)`,
+    })
+    expect(directAmplifierNote(getProduct('control-68hp'), 'expert')).toBe('Verify series/parallel wiring and total channel impedance load.')
+    expect(directAmplifierNote(getProduct('control-68hp'), 'guided')).not.toContain('to be confirmed')
+    expect(directAmplifierNote(getProduct('control-226c-t'), 'expert')).toContain('to be confirmed')
+    expect(directAmplifierNote(getProduct('control-226c-t'), 'guided')).toContain('to be confirmed')
   })
 
   it('calculates transformer load and amplifier size', () => {

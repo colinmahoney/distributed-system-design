@@ -3,27 +3,48 @@ import { formatDistance, formatRounded } from '../utils/units'
 import { measureRows } from './layout'
 
 /** The same measurements as the plan, as a list, since the labels do not all fit in large rooms. */
-export function describeRows(results: CalculationResults, { room, units }: DesignConfiguration): [string, string][] {
+export function describeRows(
+  results: CalculationResults,
+  { room, units }: DesignConfiguration,
+  mode: 'guided' | 'expert' = 'guided',
+): [string, string][] {
   if (results.quantity === 1) {
     const { x, y } = results.positions[0]
-    return [['Spacing', 'Centered in the room'], ['Speaker from the walls', `${formatRounded(x, units)} × ${formatRounded(y, units)}`]]
+    return mode === 'expert'
+      ? [['Placement', 'Centered'], ['Wall offsets', `${formatRounded(x, units)} × ${formatRounded(y, units)}`]]
+      : [['Spacing', 'Centered in the room'], ['Speaker from the walls', `${formatRounded(x, units)} × ${formatRounded(y, units)}`]]
   }
   const [first, second] = measureRows(results)
   const side = results.rowsAlong === 'width' ? `Width (${formatDistance(room.widthMeters, units)})` : `Length (${formatDistance(room.lengthMeters, units)})`
-  const rows: [string, number | null][] = results.staggered && second ? [
-    ['Wall to row 1', first.toRow],
-    ['Row 1: wall to first speaker', first.wallToFirstSpeaker],
-    ['Row 1: speaker to speaker', first.betweenSpeakers],
-    ['Row 1 to row 2', second.toRow],
-    ['Row 2: wall to first speaker', second.wallToFirstSpeaker],
-    ['Row 2: speaker to speaker', second.betweenSpeakers],
-  ] : [
-    ['Wall to row 1', first.toRow],
-    ['Wall to first speaker', first.wallToFirstSpeaker],
-    ['Speaker to speaker', first.betweenSpeakers],
-    ['Row to row', second && second.toRow],
-  ]
-  return [['Rows run along', side], ...rows.flatMap(([label, meters]): [string, string][] => meters === null ? [] : [[label, formatRounded(meters, units)]])]
+  const rows: [string, number | null][] = mode === 'expert'
+    ? results.staggered && second ? [
+      ['Wall-to-row 1 offset', first.toRow],
+      ['Row 1 wall offset', first.wallToFirstSpeaker],
+      ['Row 1 on-center spacing', first.betweenSpeakers],
+      ['Row 1–2 spacing', second.toRow],
+      ['Row 2 wall offset', second.wallToFirstSpeaker],
+      ['Row 2 on-center spacing', second.betweenSpeakers],
+    ] : [
+      ['Wall-to-row offset', first.toRow],
+      ['Wall-to-first-speaker', first.wallToFirstSpeaker],
+      ['On-center spacing', first.betweenSpeakers],
+      ['Row spacing', second && second.toRow],
+    ]
+    : results.staggered && second ? [
+      ['Wall to row 1', first.toRow],
+      ['Row 1: wall to first speaker', first.wallToFirstSpeaker],
+      ['Row 1: speaker to speaker', first.betweenSpeakers],
+      ['Row 1 to row 2', second.toRow],
+      ['Row 2: wall to first speaker', second.wallToFirstSpeaker],
+      ['Row 2: speaker to speaker', second.betweenSpeakers],
+    ] : [
+      ['Wall to row 1', first.toRow],
+      ['Wall to first speaker', first.wallToFirstSpeaker],
+      ['Speaker to speaker', first.betweenSpeakers],
+      ['Row to row', second && second.toRow],
+    ]
+  const axisLabel = mode === 'expert' ? 'Row axis' : 'Rows run along'
+  return [[axisLabel, side], ...rows.flatMap(([label, meters]): [string, string][] => meters === null ? [] : [[label, formatRounded(meters, units)]])]
 }
 
 interface Label {

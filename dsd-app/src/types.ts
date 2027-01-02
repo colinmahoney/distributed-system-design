@@ -51,6 +51,10 @@ export interface UseCase {
   name: string
   /** Plain-language wording for the guided route. */
   plainName: string
+  /** Plain-language loudness cue for Guided Step 3. */
+  loudnessCue: string
+  /** Plain-language coverage consistency cue for Guided Step 3. */
+  coverageCue: string
   examples: string
   /** What goes wrong if the system cannot reach the target. */
   tooQuiet: string
@@ -74,6 +78,10 @@ export interface DesignConfiguration {
   arrangement: Arrangement
   /** Replaces the use case's density when an expert sets their own. */
   customDensity: Density | null
+  /** True when Expert mode's Application preset is set to Custom. */
+  customPreset?: boolean
+  /** Replaces the use case's LF limit when defined; null disables LF filtering. */
+  customBassLimitHz?: number | null
   /** Moves the same speakers nearer the walls, for booths, wall seating or shelving. */
   peopleAlongWalls: boolean
   showCoverage: boolean
